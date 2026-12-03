@@ -19,7 +19,7 @@ env:
 
 jobs:
   build:
-    runs-on: macos-latest
+    runs-on: macos-15-intel
     steps:
       - uses: actions/checkout@v5
 
@@ -96,3 +96,16 @@ jobs:
             echo "- https://filebin.net/$BIN/$(basename "$f")" >> "$GITHUB_STEP_SUMMARY"
           done
           echo "- _filebin deletes bins after a few days of inactivity, download promptly._" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload verified IPA to Catbox
+        run: |
+          echo "### Catbox download" >> "$GITHUB_STEP_SUMMARY"
+          for file in out/*.ipa; do
+            url=$(curl -fsS --connect-timeout 20 --max-time 360 \
+              -F reqtype=fileupload -F "fileToUpload=@$file" https://catbox.moe/user/api.php)
+            if ! grep -Eq '^https://files[.]catbox[.]moe/[[:alnum:]]+[.]ipa$' <<<"$url"; then
+              echo "::error::Catbox did not return an IPA download URL"
+              exit 1
+            fi
+            echo "$url" | tee -a "$GITHUB_STEP_SUMMARY"
+          done
