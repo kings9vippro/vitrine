@@ -1,8 +1,6 @@
 name: Build IPA from your own Spotify IPA
 
 on:
-  push:
-    branches: [fix/yanbi-adaptive-notch-performance]
   workflow_dispatch:
     inputs:
       ipa_url:
@@ -17,7 +15,7 @@ on:
 
 env:
   THEOS: ${{ github.workspace }}/theos
-  IPA_URL: ${{ github.event_name == 'workflow_dispatch' && inputs.ipa_url || 'https://files.catbox.moe/qa5eyg.ipa' }}
+  IPA_URL: ${{ inputs.ipa_url }}
 
 jobs:
   build:
@@ -55,31 +53,44 @@ jobs:
       - name: Verify IPA assets
         run: |
           python3 - <<'PY'
-          import glob, zipfile, hashlib, pathlib
-          files = glob.glob('out/*.ipa')
-          assert files, 'No IPA created'
-          portrait = pathlib.Path('extension/LiveActivity/yanbi-avatar.jpg').read_bytes()
+          from pathlib import Path
+          from zipfile import ZipFile
+
+          files = sorted(Path('out').glob('*.ipa'))
+          if not files:
+              raise SystemExit('No IPA created')
+          portrait = Path('extension/LiveActivity/yanbi-avatar.jpg').read_bytes()
           for file in files:
-              with zipfile.ZipFile(file) as ipa:
-                  assert ipa.testzip() is None
-                  app = [n for n in ipa.namelist() if n.startswith('Payload/') and n.endswith('.app/yanbi-avatar.jpg') and n.count('/') == 2]
-                  widget = [n for n in ipa.namelist() if n.endswith('.appex/yanbi-avatar.jpg')]
-                  assert len(app) == 1 and len(widget) == 1, (app, widget)
-                  assert ipa.read(app[0]) == portrait and ipa.read(widget[0]) == portrait
-                  dylibs = [n for n in ipa.namelist() if n.endswith('/spotifyglass.dylib')]
-                  assert dylibs and b'SGYanbiIslandCoordinator' in ipa.read(dylibs[0])
-                  print(file, 'archive and portrait verified', hashlib.sha256(portrait).hexdigest())
+              with ZipFile(file) as ipa:
+                  corrupt = ipa.testzip()
+                  if corrupt:
+                      raise SystemExit(f'{file}: corrupt ZIP entry {corrupt}')
+                  names = ipa.namelist()
+                  app = [name.removesuffix('/Info.plist') for name in names
+                         if name.startswith('Payload/') and name.endswith('.app/Info.plist') and name.count('/') == 2]
+                  if len(app) != 1:
+                      raise SystemExit(f'{file}: expected one host app, found {app}')
+                  widget = f'{app[0]}/PlugIns/SpotifyGlassLiveActivity.appex'
+                  for bundle in (app[0], widget):
+                      path = f'{bundle}/yanbi-avatar.jpg'
+                      if names.count(path) != 1 or ipa.read(path) != portrait:
+                          raise SystemExit(f'{file}: missing, duplicate, or incorrect portrait at {path}')
+                  dylibs = [name for name in names if name.startswith(app[0] + '/')
+                          and name.endswith('/spotifyglass.dylib')]
+                  if len(dylibs) != 1 or b'SGYanbiIslandCoordinator' not in ipa.read(dylibs[0]):
+                      raise SystemExit(f'{file}: Yanbi tweak missing from the host app')
+                  print(f'{file}: archive, tweak, and both Yanbi portraits verified')
           PY
 
       - uses: actions/upload-artifact@v5
-        if: github.event_name == 'push' || inputs.upload_method != 'filebin'
+        if: inputs.upload_method != 'filebin'
         with:
           name: vitrine.ipa
           path: out/*.ipa
           if-no-files-found: error
 
       - name: Upload to filebin.net
-        if: github.event_name == 'workflow_dispatch' && inputs.upload_method != 'artifacts'
+        if: inputs.upload_method != 'artifacts'
         run: |
           BIN="vitrine-${{ github.run_id }}"
           echo "### filebin.net download" >> "$GITHUB_STEP_SUMMARY"

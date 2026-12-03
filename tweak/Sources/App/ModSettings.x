@@ -71,7 +71,8 @@ static UIViewController *modSettingsPage(void) {
     [sections addObject:SGSection(nil, @[addonUpdate])];
 
     SGModRow *miniIsland = SGSwitchRow(@"Thanh nhạc nổi Yanbi",
-        @"Tự căn sát mép trên theo nhóm iPhone; Dynamic Island thật do iOS quản lý.", SGKeyYanbiMiniIsland);
+        @"Hiện tên bài hát và nghệ sĩ ngay dưới tai thỏ khi cầm iPhone theo chiều dọc.", SGKeyYanbiMiniIsland);
+    miniIsland.visible = ^BOOL { return SGYanbiIslandSupported(); };
     miniIsland.changed = ^(BOOL on) { SGYanbiIslandRefresh(); };
     SGModRow *fastGlass = SGSwitchRow(@"Kính nhẹ • mượt hơn", @"Giảm blur và khúc xạ trên iOS cũ. Khởi động lại để áp dụng.", SGKeyYanbiFastGlass);
     fastGlass.visible = ^BOOL { return !SGRedesignAvailable(); };

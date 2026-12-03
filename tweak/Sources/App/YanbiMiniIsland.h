@@ -3,6 +3,7 @@
 
 #define SGKeyYanbiMiniIsland @"spotifyglass.vitrine.miniIsland"
 
+BOOL SGYanbiIslandSupported(void);
 // Call on the main thread after Spotify's UIKit startup is available.
 void SGYanbiIslandInstall(void);
 // Re-read the switch and current scene without restarting Spotify.
