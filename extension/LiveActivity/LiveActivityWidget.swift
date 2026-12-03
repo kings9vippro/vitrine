@@ -90,53 +90,16 @@ private struct Cover: View {
     }
 }
 
-// Yanbi's portrait is bundled with the extension. It never enters ActivityKit's 4 KB state,
-// so adding branding does not make lyric and album-art updates unreliable.
-private enum YanbiAssets {
-    static let avatar: UIImage? = Bundle.main.url(forResource: "yanbi-avatar", withExtension: "jpg")
-        .flatMap { UIImage(contentsOfFile: $0.path) }
-}
-
-private struct DeveloperMark: View {
-    var body: some View {
-        HStack(spacing: 7) {
-            if let avatar = YanbiAssets.avatar {
-                Image(uiImage: avatar)
-                    .resizable()
-                    .scaledToFill()
-                    .frame(width: 25, height: 25)
-                    .clipShape(Circle())
-                    .overlay(Circle().strokeBorder(.white.opacity(0.24), lineWidth: 0.6))
-            } else {
-                Image(systemName: "person.crop.circle.fill")
-                    .foregroundStyle(green)
-            }
-            Text("developer yanbi")
-                .font(.system(size: 11, weight: .semibold, design: .rounded))
-                .foregroundStyle(.white.opacity(0.92))
-                .lineLimit(1)
-        }
-        .accessibilityElement(children: .combine)
-    }
-}
-
 private struct NowPlayingHeader: View {
     let state: State
 
     var body: some View {
         HStack(alignment: .center, spacing: 9) {
-            if let artwork = coverImage(state) {
-                Cover(image: artwork, side: 34)
-            } else {
-                Image(systemName: "music.note")
-                    .font(.title3)
-                    .frame(width: 34, height: 34)
-            }
             VStack(alignment: .leading, spacing: 2) {
                 Text(state.paused ? "ĐÃ TẠM DỪNG" : "ĐANG PHÁT TRÊN SPOTIFY")
                     .font(.system(size: 9, weight: .bold, design: .rounded))
                     .tracking(1)
-                    .foregroundStyle(accentOf(state))
+                    .foregroundStyle(.white.opacity(0.78))
                     .lineLimit(1)
                 Text(state.title.isEmpty ? "Spotify" : state.title)
                     .font(.subheadline.weight(.semibold))
@@ -217,7 +180,8 @@ private func lyricsActivity<A: ActivityAttributes, Card: View>(
             // The system owns the camera/microphone privacy dots. This Live Activity never
             // impersonates them or obscures their status; other system activities take priority.
             DynamicIslandExpandedRegion(.leading) {
-                DeveloperMark()
+                Badge(state: context.state)
+                    .environment(\.accent, .white.opacity(0.9))
                     .padding(.leading, 6)
             }
             DynamicIslandExpandedRegion(.trailing) {
@@ -229,13 +193,13 @@ private func lyricsActivity<A: ActivityAttributes, Card: View>(
                     }
                 }
                 .padding(.trailing, 6)
-                .accented(context.state)
+                .environment(\.accent, .white.opacity(0.9))
             }
             DynamicIslandExpandedRegion(.bottom) {
                 VStack(alignment: .leading, spacing: 8) {
                     NowPlayingHeader(state: context.state)
                     Rectangle()
-                        .fill(accentOf(context.state).opacity(0.28))
+                        .fill(.white.opacity(0.22))
                         .frame(height: 0.5)
                     Group {
                         if context.state.view == .panel {
@@ -248,11 +212,11 @@ private func lyricsActivity<A: ActivityAttributes, Card: View>(
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, 4)
                 .foregroundStyle(.white)
-                .accented(context.state)
+                .environment(\.accent, .white.opacity(0.9))
             }
         } compactLeading: {
             Badge(state: context.state)
-                .accented(context.state)
+                .environment(\.accent, .white.opacity(0.9))
         } compactTrailing: {
             Group {
                 if let end = runningTimer(context.state) {
@@ -262,10 +226,10 @@ private func lyricsActivity<A: ActivityAttributes, Card: View>(
                     ProgressRing(state: context.state)
                 }
             }
-            .accented(context.state)
+            .environment(\.accent, .white.opacity(0.9))
         } minimal: {
             Badge(state: context.state)
-                .accented(context.state)
+                .environment(\.accent, .white.opacity(0.9))
         }
     }
 }

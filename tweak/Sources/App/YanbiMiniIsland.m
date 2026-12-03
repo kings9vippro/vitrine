@@ -3,7 +3,9 @@
 #import <QuartzCore/QuartzCore.h>
 #import <sys/utsname.h>
 #import "Core/SGCore.h"
+#import "Core/SGGlass.h"
 #import "Shared/Player/PlayerState.h"
+#import "Shared/Player/SGLastTrack.h"
 #import "YanbiMiniIsland.h"
 
 // UIKit exposes safe area insets but no cutout rectangle. Use the visual profile of
@@ -30,7 +32,10 @@ static CGFloat SGYanbiNotchWidthRatio(void) {
 @interface SGYanbiIslandCoordinator : NSObject <SGPlayerStateObserver>
 @property (nonatomic, strong) UIWindow *window;
 @property (nonatomic, strong) UIView *capsule;
-@property (nonatomic, strong) UIImageView *portrait;
+@property (nonatomic, strong) UIVisualEffectView *glass;
+@property (nonatomic, strong) CAGradientLayer *sheen;
+@property (nonatomic, strong) UIImageView *cover;
+@property (nonatomic, strong) NSURL *coverURL;
 @property (nonatomic, strong) UILabel *title;
 @property (nonatomic, strong) UILabel *subtitle;
 @property (nonatomic, strong) UIImageView *stateIcon;
@@ -151,24 +156,42 @@ static CGFloat SGYanbiNotchWidthRatio(void) {
 
     UIView *pill = [UIView new];
     pill.hidden = YES;
-    pill.backgroundColor = UIColor.blackColor;
+    pill.backgroundColor = [UIColor colorWithWhite:0.08 alpha:0.94];
     pill.layer.cornerRadius = 16;
     pill.layer.cornerCurve = kCACornerCurveContinuous;
+    pill.layer.borderWidth = 0.5;
+    pill.layer.borderColor = [UIColor colorWithWhite:1 alpha:0.23].CGColor;
+    pill.clipsToBounds = YES;
     [controller.view addSubview:pill];
     self.capsule = pill;
 
-    UIImageView *portrait = [UIImageView new];
-    portrait.contentMode = UIViewContentModeScaleAspectFill;
-    portrait.layer.cornerRadius = 12;
-    portrait.clipsToBounds = YES;
-    portrait.backgroundColor = [UIColor colorWithWhite:0.18 alpha:1];
-    portrait.tintColor = UIColor.whiteColor;
-    NSString *path = [NSBundle.mainBundle pathForResource:@"yanbi-avatar" ofType:@"jpg"];
-    UIImage *photo = path ? [UIImage imageWithContentsOfFile:path] : nil;
-    portrait.image = photo ?: [UIImage systemImageNamed:@"music.note"];
-    if (!photo) portrait.contentMode = UIViewContentModeCenter;
-    [pill addSubview:portrait];
-    self.portrait = portrait;
+    if (!SGYanbiFastGlass() && !UIAccessibilityIsReduceTransparencyEnabled()) {
+        UIVisualEffectView *glass = [[UIVisualEffectView alloc] initWithEffect:SGGlassEffect()];
+        glass.overrideUserInterfaceStyle = UIUserInterfaceStyleDark;
+        SGShapeGlass(glass, 16, NO);
+        [pill addSubview:glass];
+        self.glass = glass;
+        pill.backgroundColor = [UIColor colorWithWhite:0.08 alpha:0.62];
+    } else {
+        self.glass = nil;
+    }
+    CAGradientLayer *sheen = [CAGradientLayer layer];
+    sheen.colors = @[(id)[UIColor colorWithWhite:1 alpha:0.18].CGColor,
+                     (id)[UIColor colorWithWhite:1 alpha:0.02].CGColor];
+    sheen.endPoint = CGPointMake(0.75, 1);
+    [pill.layer addSublayer:sheen];
+    self.sheen = sheen;
+
+    UIImageView *cover = [UIImageView new];
+    cover.layer.cornerRadius = 7;
+    cover.layer.cornerCurve = kCACornerCurveContinuous;
+    cover.clipsToBounds = YES;
+    cover.backgroundColor = [UIColor colorWithWhite:0.2 alpha:1];
+    cover.tintColor = [UIColor colorWithWhite:0.9 alpha:1];
+    [pill addSubview:cover];
+    self.cover = cover;
+    self.coverURL = nil;
+    [self showCover:nil animated:NO];
 
     UILabel *title = [UILabel new];
     title.font = [UIFont systemFontOfSize:11 weight:UIFontWeightSemibold];
@@ -185,7 +208,7 @@ static CGFloat SGYanbiNotchWidthRatio(void) {
     self.subtitle = subtitle;
 
     UIImageView *symbol = [UIImageView new];
-    symbol.tintColor = [UIColor colorWithRed:0.41 green:0.95 blue:0.61 alpha:1];
+    symbol.tintColor = [UIColor colorWithWhite:0.92 alpha:1];
     symbol.contentMode = UIViewContentModeCenter;
     [pill addSubview:symbol];
     self.stateIcon = symbol;
@@ -217,11 +240,41 @@ static CGFloat SGYanbiNotchWidthRatio(void) {
     [CATransaction setDisableActions:YES];
     // Draw below the safe area so the track text is visible on the physical screen.
     self.capsule.frame = CGRectMake(x, top + 2, width, 32);
-    self.portrait.frame = CGRectMake(12, 4, 24, 24);
+    self.glass.frame = self.capsule.bounds;
+    self.sheen.frame = self.capsule.bounds;
+    self.cover.frame = CGRectMake(12, 4, 24, 24);
     self.title.frame = CGRectMake(42, 3, textWidth, 14);
     self.subtitle.frame = CGRectMake(42, 17, textWidth, 12);
     self.stateIcon.frame = CGRectMake(width - 24, 6, 16, 20);
     [CATransaction commit];
+}
+
+- (void)showCover:(UIImage *)image animated:(BOOL)animated {
+    if (animated) {
+        CATransition *fade = [CATransition animation];
+        fade.type = kCATransitionFade;
+        fade.duration = 0.22;
+        [self.cover.layer addAnimation:fade forKey:@"yanbi-cover"];
+    }
+    self.cover.contentMode = image ? UIViewContentModeScaleAspectFill : UIViewContentModeCenter;
+    UIImageSymbolConfiguration *style = [UIImageSymbolConfiguration configurationWithPointSize:12 weight:UIImageSymbolWeightMedium];
+    self.cover.image = image ?: [UIImage systemImageNamed:@"music.note" withConfiguration:style];
+}
+
+- (void)updateCover {
+    SGShownTrack *track = self.hasTrack ? SGShownTrackNow() : nil;
+    NSURL *url = track.current ? track.artworkURL : nil;
+    if (url == self.coverURL || [url isEqual:self.coverURL]) return;
+    self.coverURL = url;
+    [self showCover:nil animated:NO];
+    if (!url) return;
+
+    UIImageView *view = self.cover;
+    SGShownTrackArtwork(track, ^(UIImage *image) {
+        if (!image || view != self.cover || ![url isEqual:self.coverURL]) return;
+        BOOL animate = !self.window.hidden && !self.capsule.hidden && !UIAccessibilityIsReduceMotionEnabled();
+        [self showCover:image animated:animate];
+    });
 }
 
 - (void)updateMusic:(SPTPlayerState *)state {
@@ -229,6 +282,7 @@ static CGFloat SGYanbiNotchWidthRatio(void) {
     BOOL hasTrack = song.length > 0;
     BOOL visibilityChanged = self.hasTrack != hasTrack;
     self.hasTrack = hasTrack;
+    [self updateCover];
     if (visibilityChanged) [self layoutIn:self.window.rootViewController.view];
     if (!hasTrack) return;
 

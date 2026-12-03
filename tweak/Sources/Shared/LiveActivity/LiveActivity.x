@@ -215,12 +215,13 @@ static NSString *lyricsLine(NSString *trackID, NSString **next, NSString **trans
 // The cover for the card, read once a track from Spotify's now playing artwork: its color, darkened so
 // white text keeps its contrast, and a small JPEG of it. At a track change the player moves a moment
 // before Spotify hands over the new artwork, so it is read only once the now playing title is the
-// track's (as Shared/LockScreenLyrics/LyricsArtwork.x does); until then the last track's stays. Spotify
+// track's (as Shared/LockScreenLyrics/LyricsArtwork.x does). Spotify
 // hands over a placeholder first and the cover after it, a new artwork object each time, so a new
 // object for the same track is read again.
 static NSString *sg_artTrack, *sg_tint, *sg_accent;
 static NSData *sg_cover;
 static __weak id sg_artObject;
+static NSUInteger sg_coverRevision;
 
 // The cover at the largest of a few sizes whose JPEG fits kCoverBytes, drawn in device RGB so no color
 // profile rides along; nil when none fits.
@@ -269,6 +270,13 @@ static NSString *accentOf(double red, double green, double blue) {
 
 static void readArtwork(SPTPlayerState *state, NSString *trackID) {
     if (!trackID) return;
+    if (![trackID isEqualToString:sg_artTrack]) {
+        sg_artTrack = trackID;
+        sg_artObject = nil;
+        sg_cover = nil;
+        sg_tint = nil;
+        sg_accent = nil;
+    }
     NSDictionary *info = MPNowPlayingInfoCenter.defaultCenter.nowPlayingInfo;
     if (![info[MPMediaItemPropertyTitle] isEqual:state.track.trackTitle]) return;
     MPMediaItemArtwork *artwork = info[MPMediaItemPropertyArtwork];
@@ -284,10 +292,13 @@ static void readArtwork(SPTPlayerState *state, NSString *trackID) {
     CGContextSetInterpolationQuality(context, kCGInterpolationMedium);
     CGContextDrawImage(context, CGRectMake(0, 0, 1, 1), image.CGImage);
     CGContextRelease(context);
-    sg_artTrack = trackID;
     sg_tint = tintOf(pixel[0], pixel[1], pixel[2]);
     sg_accent = accentOf(pixel[0], pixel[1], pixel[2]);
-    sg_cover = coverJPEG(image.CGImage);
+    NSData *cover = coverJPEG(image.CGImage);
+    if (cover && ![cover isEqualToData:sg_cover]) {
+        sg_cover = cover;
+        sg_coverRevision++;
+    }
     static int logged;
     if (logged++ < 6) SGLog(@"live activity: cover of %@, %lu bytes", trackID, (unsigned long)sg_cover.length);
 }
@@ -318,11 +329,12 @@ static void tick(void) API_AVAILABLE(ios(17.0)) {
     NSInteger alignment = SGInt(SGKeyLiveActivityAlignment, SGLiveActivityAlignCenter);
     NSInteger withoutLyrics = SGInt(SGKeyLiveActivityWithoutLyrics, SGLiveActivityWithoutLyricsTrack);
     readArtwork(state, trackID);
-    NSString *tint = sg_tint;
+    NSString *tint = trackID ? sg_tint : nil;
     // Artwork off: no cover anywhere, the Dynamic Island's note in its place; the color is still the cover's.
-    NSData *cover = SGEnabled(SGKeyLiveActivityArtwork) ? sg_cover : nil;
+    NSData *cover = trackID && SGEnabled(SGKeyLiveActivityArtwork) ? sg_cover : nil;
+    NSNumber *coverRevision = @(cover ? sg_coverRevision : 0);
     NSInteger colors = SGInt(SGKeyLiveActivityColors, SGLiveActivityColorsSpotify);
-    NSString *accent = colors == SGLiveActivityColorsArtwork ? sg_accent : nil;
+    NSString *accent = trackID && colors == SGLiveActivityColorsArtwork ? sg_accent : nil;
     BOOL progressBar = SGEnabled(SGKeyLiveActivityProgressBar);
     // The bar runs by itself from where the track started; paused, it holds at the share played.
     double duration = [state respondsToSelector:@selector(duration)] ? state.duration : 0;
@@ -369,7 +381,7 @@ static void tick(void) API_AVAILABLE(ios(17.0)) {
     NSArray *fields = @[@(view), @(paused), line, next, @(tab), title, artist, @(shuffle), @(repeatMode),
         @((long long)sleepEnd.timeIntervalSince1970), @(sleepMode), tint ?: @"", translation ?: @"",
         paused ? @0 : @((long long)trackStart.timeIntervalSince1970), paused ? @(round(pausedAt.doubleValue * 100)) : @0,
-        cover ? sg_artTrack : @"", @(textSize), @(alignment), @(noLyrics), @(withoutLyrics), @(colors), accent ?: @"", @(progressBar),
+        coverRevision, @(textSize), @(alignment), @(noLyrics), @(withoutLyrics), @(colors), accent ?: @"", @(progressBar),
         titles, artists, uris];
     if ([fields isEqualToArray:sg_shownFields] && -sg_lastSent.timeIntervalSinceNow < kRefresh) return;
 
@@ -377,7 +389,7 @@ static void tick(void) API_AVAILABLE(ios(17.0)) {
         @(tab).stringValue, title, artist, shuffle ? @"1" : @"0", @(repeatMode).stringValue,
         @((long long)sleepEnd.timeIntervalSince1970).stringValue, @(sleepMode).stringValue, tint ?: @"", translation ?: @"",
         paused ? @"" : @((long long)trackStart.timeIntervalSince1970).stringValue, paused ? @(round(pausedAt.doubleValue * 100)).stringValue : @"",
-        cover ? sg_artTrack : @"", @(textSize).stringValue, @(alignment).stringValue, noLyrics ? @"1" : @"0",
+        coverRevision.stringValue, @(textSize).stringValue, @(alignment).stringValue, noLyrics ? @"1" : @"0",
         @(withoutLyrics).stringValue, @(colors).stringValue, accent ?: @"", progressBar ? @"1" : @"0", nil];
     for (NSUInteger i = 0; i < titles.count; i++) [parts addObject:[NSString stringWithFormat:@"%@\t%@\t%@", titles[i], artists[i], uris[i]]];
     send([parts componentsJoinedByString:@"\n"], fields, ^{

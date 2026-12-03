@@ -59,7 +59,6 @@ jobs:
           files = sorted(Path('out').glob('*.ipa'))
           if not files:
               raise SystemExit('No IPA created')
-          portrait = Path('extension/LiveActivity/yanbi-avatar.jpg').read_bytes()
           for file in files:
               with ZipFile(file) as ipa:
                   corrupt = ipa.testzip()
@@ -71,15 +70,13 @@ jobs:
                   if len(app) != 1:
                       raise SystemExit(f'{file}: expected one host app, found {app}')
                   widget = f'{app[0]}/PlugIns/SpotifyGlassLiveActivity.appex'
-                  for bundle in (app[0], widget):
-                      path = f'{bundle}/yanbi-avatar.jpg'
-                      if names.count(path) != 1 or ipa.read(path) != portrait:
-                          raise SystemExit(f'{file}: missing, duplicate, or incorrect portrait at {path}')
+                  if names.count(f'{widget}/SpotifyGlassLiveActivity') != 1:
+                      raise SystemExit(f'{file}: missing or duplicate Live Activity executable')
                   dylibs = [name for name in names if name.startswith(app[0] + '/')
                           and name.endswith('/spotifyglass.dylib')]
                   if len(dylibs) != 1 or b'SGYanbiIslandCoordinator' not in ipa.read(dylibs[0]):
                       raise SystemExit(f'{file}: Yanbi tweak missing from the host app')
-                  print(f'{file}: archive, tweak, and both Yanbi portraits verified')
+                  print(f'{file}: archive, Yanbi tweak, and Live Activity verified')
           PY
 
       - uses: actions/upload-artifact@v5
