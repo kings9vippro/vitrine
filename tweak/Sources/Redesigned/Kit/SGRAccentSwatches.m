@@ -216,8 +216,8 @@ SGModRow *SGRAccentRow(void) {
     SGRSwatches *swatches = [SGRSwatches new];
     swatches.title = @"Accent color";
     swatches.identifier = @"accent";
-    swatches.presets = @[@(-1), @(SGAppleMusicBlue), @(SGAppleMusicRed), @(SGRDefaultAccent), @0xFF9F0A, @0xBF5AF2];
-    swatches.names = @[@"Spotify", @"Apple Music", @"Apple Music (Classic)", @"Vitrine", @"Orange", @"Purple", @"Custom"];
+    swatches.presets = @[@(-1), @(SGAppleMusicBlue), @(SGAppleMusicRed), @(SGRDefaultAccent), @0xFF9F0A, @0xBF5AF2, @0xFF5C7A, @0x45D6FF, @0x35D39A, @0xFFB547, @0x9B7BFF];
+    swatches.names = @[@"Spotify", @"Apple Music", @"Apple Music (Classic)", @"Vitrine", @"Orange", @"Purple", @"Coral", @"Ice", @"Mint", @"Amber", @"Violet", @"Custom"];
     swatches.stored = ^NSInteger{ return SGInt(SGRKeyAccent, SGRDefaultAccent); };
     swatches.store = ^(NSInteger rgb) {
         SGRestartWillChange(SGRKeyAccent, ^id { return @(SGInt(SGRKeyAccent, SGRDefaultAccent)); });
