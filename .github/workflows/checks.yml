@@ -44,6 +44,7 @@ jobs:
           expected=(
             Spotify_Obsidian_Gold Spotify_Prism Spotify_Vinyl_Nocturne Spotify_Cyber_Jade
             Spotify_Solar_Flare Spotify_Deep_Ocean Spotify_Rose_Chrome Spotify_Pixel_Studio
+            Spotify_Lunar_Bear Spotify_Tangerine_Fox Spotify_Arctic_Bunny Spotify_Cosmic_Cat
           )
           for name in "${expected[@]}"; do
             file="$out/$name.png"
@@ -53,7 +54,7 @@ jobs:
             file "$file" | grep -q 'PNG image'
           done
           test "$(find "$out" -maxdepth 1 -name '*.png' | wc -l | tr -d ' ')" = "${#expected[@]}"
-          echo "Validated ${#expected[@]} installable alternate icon PNGs."
+          echo "Validated ${#expected[@]} Spotify-branded installable alternate icon PNGs."
   # The tweak built as release.yml builds it, with the same Theos and tools. The flag table is read out of
   # Spotify's binary and comes to release.yml from a secret a pull request cannot see, so an empty one is
   # written here: it compiles every user of the table, and only the All flags page would show nothing.
