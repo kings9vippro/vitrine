@@ -49,8 +49,7 @@ The renderer creates eight original, full-bleed 1024 × 1024 PNG artworks using 
 | `Spotify_Rose_Chrome` | Rose-metal gradient and porcelain medallion |
 | `Spotify_Pixel_Studio` | Pixel field and high-contrast green sound mark |
 
-These are artwork variants for the Spotify-based Vitrine app, not Spotify-issued anniversary
-artwork. Each image is square and full bleed; iOS applies the system icon mask. The existing
+Every design keeps a large, unmistakable Spotify-green circular logo with the dark three-arc Spotify sound mark in the foreground; only the surrounding material, lighting and color treatment change. These are original artwork variants for the Spotify-based Vitrine app, not Spotify-issued anniversary artwork. Each image is square and full bleed; iOS applies the system icon mask. The existing
 `scripts/add-icons.sh` creates the required iPhone and iPad renditions and registers each name
 under `CFBundleAlternateIcons` in both icon dictionaries present in the app's Info.plist.
 The existing Appearance > App icon picker reads those packaged entries, so there is no second
