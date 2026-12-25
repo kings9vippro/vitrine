@@ -42,9 +42,9 @@ jobs:
           out="$(mktemp -d)"
           swift scripts/render-spotify-icons.swift "$out"
           expected=(
-            Spotify_Solar_Flare Spotify_Deep_Ocean Spotify_Rose_Chrome Spotify_Pixel_Studio
-            Spotify_Lunar_Bear Spotify_Arctic_Bunny Spotify_Cosmic_Cat Spotify_Pikachu_Thunder
-            Spotify_Hello_Kitty_Bow Spotify_Stitch_Surf Spotify_Kirby_Star Spotify_SpiderMan_Web
+            Spotify_Lunar_Bear Spotify_Arctic_Bunny Spotify_Cosmic_Cat
+            Spotify_Pikachu_Thunder Spotify_Hello_Kitty_Bow Spotify_Stitch_Surf
+            Spotify_Kirby_Star Spotify_SpiderMan_Web Spotify_Doraemon
           )
           for name in "${expected[@]}"; do
             file="$out/$name.png"
@@ -54,7 +54,7 @@ jobs:
             file "$file" | grep -q 'PNG image'
           done
           test "$(find "$out" -maxdepth 1 -name '*.png' | wc -l | tr -d ' ')" = "${#expected[@]}"
-          echo "Validated ${#expected[@]} Spotify-branded character and mascot alternate icon PNGs."
+          echo "Validated ${#expected[@]} character and mascot alternate icon PNGs, each with the Spotify mark."
   # The tweak built as release.yml builds it, with the same Theos and tools. The flag table is read out of
   # Spotify's binary and comes to release.yml from a secret a pull request cannot see, so an empty one is
   # written here: it compiles every user of the table, and only the All flags page would show nothing.
