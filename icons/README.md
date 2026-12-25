@@ -32,3 +32,19 @@ page's `palette` address setting replaces them, as hex without `#`. Here they ar
 `source/vitrine-mark.svg` is the mark in one color: the icon's ball sliced by reeded glass, in four
 reeds so it reads at 24pt. The tweak
 draws the same shape in code (`vitrineMark` in `App/ModSettings.x`).
+
+## First-party Spotify-style variants
+
+The IPA build runs `scripts/render-spotify-icons.swift` before collecting alternate icons. It draws six original
+1024 × 1024 variants with Core Graphics (no downloaded logo packs or third-party runtime dependency):
+
+- `Spotify_20th_Anniversary` — emerald metallic disc with the Spotify sound mark.
+- `Spotify_Liquid_Glass` — cyan glass orb and dark Spotify mark.
+- `Spotify_Neon_Pulse` — violet/cyan neon rings.
+- `Spotify_Carbon_Black` — carbon texture with a Spotify-green mark.
+- `Spotify_Aurora` — blue/teal aurora gradient.
+- `Spotify_Retro_Pixel` — pixel-inspired green edition.
+
+They are generated into this directory on the macOS build runner, then the existing alternate-icon packager
+adds their iPhone and iPad renditions to the app's `Info.plist`. The existing Appearance > App icon picker
+reads the packaged names automatically; no separate settings screen or new preference key is needed.
