@@ -54,6 +54,57 @@ private func star(_ c: CGContext, _ point: CGPoint, _ radius: CGFloat, _ color: 
              CGPoint(x:point.x+radius,y:point.y)], color, max(2,radius*0.10))
     line(c, [CGPoint(x:point.x,y:point.y-radius), CGPoint(x:point.x,y:point.y+radius)], color, max(2,radius*0.10))
 }
+// Original mini mascots add personality without replacing or covering the Spotify mark.
+private func polygon(_ c: CGContext, _ points: [CGPoint], _ fill: CGColor) {
+    guard let first = points.first else { return }
+    let p = CGMutablePath(); p.move(to:first)
+    for point in points.dropFirst() { p.addLine(to:point) }
+    p.closeSubpath(); c.addPath(p); c.setFillColor(fill); c.fillPath()
+}
+private func drawMascot(_ c: CGContext, style: Int) {
+    let center = CGPoint(x:190,y:820)
+    let palettes:[(CGColor,CGColor,CGColor)] = [
+        (cg(0.08,0.10,0.14),cg(1,0.72,0.30),cg(0.18,0.95,0.52)),
+        (cg(0.92,0.95,1),cg(0.40,0.78,1),cg(0.22,0.16,0.45)),
+        (cg(0.10,0.13,0.20),cg(0.60,0.78,0.95),cg(0.18,0.95,0.52)),
+        (cg(0.04,0.18,0.12),cg(0.25,1,0.65),cg(0.02,0.08,0.06)),
+        (cg(0.22,0.06,0.13),cg(1,0.65,0.30),cg(0.12,0.03,0.08)),
+        (cg(0.04,0.12,0.22),cg(0.32,0.84,1),cg(0.02,0.06,0.12)),
+        (cg(0.30,0.10,0.18),cg(1,0.78,0.82),cg(0.18,0.04,0.10)),
+        (cg(0.02,0.12,0.08),cg(0.20,1,0.48),cg(0.01,0.05,0.03))
+    ]
+    let p=palettes[style % palettes.count]
+    c.saveGState()
+    // Small floating mascot medallion.
+    ellipse(c,CGRect(x:center.x-100,y:center.y-100,width:200,height:200),cg(0.01,0.02,0.035,0.82))
+    ring(c,center:center,radius:96,color:p.1,width:6)
+    // Hoodie / shoulders.
+    let body=CGMutablePath()
+    body.move(to:CGPoint(x:center.x-65,y:center.y-75))
+    body.addQuadCurve(to:CGPoint(x:center.x+65,y:center.y-75),control:CGPoint(x:center.x,y:center.y-145))
+    body.addLine(to:CGPoint(x:center.x+82,y:center.y-92))
+    body.addQuadCurve(to:CGPoint(x:center.x-82,y:center.y-92),control:CGPoint(x:center.x,y:center.y-48))
+    body.closeSubpath(); c.addPath(body); c.setFillColor(p.0); c.fillPath()
+    // Fox/cat ears and face, deliberately geometric so it remains crisp at icon size.
+    polygon(c,[CGPoint(x:center.x-66,y:center.y+35),CGPoint(x:center.x-78,y:center.y+105),CGPoint(x:center.x-18,y:center.y+75)],p.0)
+    polygon(c,[CGPoint(x:center.x+66,y:center.y+35),CGPoint(x:center.x+78,y:center.y+105),CGPoint(x:center.x+18,y:center.y+75)],p.0)
+    polygon(c,[CGPoint(x:center.x-57,y:center.y+48),CGPoint(x:center.x-65,y:center.y+88),CGPoint(x:center.x-31,y:center.y+68)],p.1)
+    polygon(c,[CGPoint(x:center.x+57,y:center.y+48),CGPoint(x:center.x+65,y:center.y+88),CGPoint(x:center.x+31,y:center.y+68)],p.1)
+    ellipse(c,CGRect(x:center.x-68,y:center.y-12,width:136,height:126),p.0)
+    // Headphone arc and ear cups.
+    c.addArc(center:center,radius:78,startAngle:CGFloat.pi*0.10,endAngle:CGFloat.pi*0.90,clockwise:false)
+    c.setStrokeColor(p.1); c.setLineWidth(13); c.strokePath()
+    ellipse(c,CGRect(x:center.x-88,y:center.y-10,width:27,height:52),p.1)
+    ellipse(c,CGRect(x:center.x+61,y:center.y-10,width:27,height:52),p.1)
+    // Eyes, nose and tiny smile.
+    ellipse(c,CGRect(x:center.x-35,y:center.y+28,width:12,height:16),p.2)
+    ellipse(c,CGRect(x:center.x+23,y:center.y+28,width:12,height:16),p.2)
+    ellipse(c,CGRect(x:center.x-7,y:center.y+3,width:14,height:9),p.1)
+    line(c,[CGPoint(x:center.x,y:center.y+3),CGPoint(x:center.x,y:center.y-8),CGPoint(x:center.x-10,y:center.y-15)],p.1,4)
+    line(c,[CGPoint(x:center.x,y:center.y-8),CGPoint(x:center.x+10,y:center.y-15)],p.1,4)
+    star(c,CGPoint(x:center.x+88,y:center.y+94),12,p.1)
+    c.restoreGState()
+}
 private func centralBadge(_ c: CGContext, fill: CGColor, edge: CGColor, mark: CGColor, radius: CGFloat = 330) {
     let center = CGPoint(x:512,y:512)
     // Keep each artwork's bespoke outer medallion, but make the Spotify identity
@@ -132,6 +183,7 @@ private func render(_ name: String, _ style: Int, to folder: URL) throws {
         }}
         centralBadge(c,fill:cg(0.01,0.10,0.06),edge:cg(0.16,1,0.48),mark:cg(0.005,0.045,0.022),radius:345)
     }
+    drawMascot(c,style:style)
     guard let image=c.makeImage() else { throw NSError(domain:"VitrineIcon",code:2) }
     let url=folder.appendingPathComponent(name+".png")
     guard let destination=CGImageDestinationCreateWithURL(url as CFURL,UTType.png.identifier as CFString,1,nil) else { throw NSError(domain:"VitrineIcon",code:3) }
