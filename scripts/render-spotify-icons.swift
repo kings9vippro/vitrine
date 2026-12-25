@@ -71,7 +71,11 @@ private func drawMascot(_ c: CGContext, style: Int) {
         (cg(0.22,0.06,0.13),cg(1,0.65,0.30),cg(0.12,0.03,0.08)),
         (cg(0.04,0.12,0.22),cg(0.32,0.84,1),cg(0.02,0.06,0.12)),
         (cg(0.30,0.10,0.18),cg(1,0.78,0.82),cg(0.18,0.04,0.10)),
-        (cg(0.02,0.12,0.08),cg(0.20,1,0.48),cg(0.01,0.05,0.03))
+        (cg(0.02,0.12,0.08),cg(0.20,1,0.48),cg(0.01,0.05,0.03)),
+        (cg(0.12,0.055,0.025),cg(1,0.72,0.34),cg(0.08,0.025,0.01)),
+        (cg(0.90,0.92,0.96),cg(0.40,0.78,1),cg(0.025,0.08,0.16)),
+        (cg(0.12,0.045,0.18),cg(0.92,0.55,1),cg(0.025,0.01,0.06)),
+        (cg(0.025,0.12,0.16),cg(0.30,0.90,0.88),cg(0.005,0.035,0.05))
     ]
     let p=palettes[style % palettes.count]
     c.saveGState()
@@ -168,6 +172,26 @@ private func render(_ name: String, _ style: Int, to folder: URL) throws {
         for i in 0..<8 { ring(c,center:center,radius:CGFloat(180+i*38),color:cg(0.16,0.72,1,0.15+CGFloat(i%2)*0.08),width:4) }
         radial(c,CGPoint(x:700,y:760),420,[cg(0.1,0.7,1,0.20),cg(0.1,0.7,1,0)])
         centralBadge(c,fill:cg(0.02,0.20,0.34),edge:cg(0.32,0.88,1),mark:cg(0.56,0.96,1),radius:270)
+    case 8: // Lunar Bear: midnight indigo with warm champagne orbit.
+        linear(c,full,[cg(0.012,0.018,0.055),cg(0.12,0.10,0.28),cg(0.015,0.02,0.07)],CGPoint(x:0,y:1024),CGPoint(x:1024,y:0))
+        radial(c,CGPoint(x:740,y:760),420,[cg(0.8,0.65,1,0.24),cg(0.8,0.65,1,0)])
+        for i in 0..<4 { ring(c,center:center,radius:CGFloat(300+i*34),color:cg(0.8,0.72,1,0.22),width:4) }
+        centralBadge(c,fill:cg(0.07,0.055,0.16),edge:cg(0.86,0.76,1),mark:cg(0.005,0.045,0.022),radius:285)
+    case 9: // Tangerine Fox: vivid citrus and warm porcelain.
+        linear(c,full,[cg(0.12,0.025,0.008),cg(0.95,0.28,0.04),cg(0.28,0.055,0.012)],CGPoint(x:0,y:1024),CGPoint(x:1024,y:0))
+        radial(c,CGPoint(x:300,y:760),440,[cg(1,0.82,0.35,0.45),cg(1,0.82,0.35,0)])
+        ring(c,center:center,radius:410,color:cg(1,0.78,0.35,0.75),width:8)
+        centralBadge(c,fill:cg(0.16,0.055,0.015),edge:cg(1,0.72,0.3),mark:cg(0.005,0.045,0.022),radius:290)
+    case 10: // Arctic Bunny: ice blue aurora.
+        linear(c,full,[cg(0.005,0.035,0.09),cg(0.02,0.36,0.48),cg(0.04,0.08,0.25)],CGPoint(x:0,y:1024),CGPoint(x:1024,y:0))
+        for i in 0..<7 { ring(c,center:center,radius:CGFloat(190+i*35),color:cg(0.38,0.9,1,0.20),width:5) }
+        radial(c,CGPoint(x:720,y:720),390,[cg(0.3,0.9,1,0.30),cg(0.3,0.9,1,0)])
+        centralBadge(c,fill:cg(0.82,0.94,1),edge:cg(0.35,0.85,1),mark:cg(0.005,0.045,0.022),radius:285)
+    case 11: // Cosmic Cat: ultraviolet nebula.
+        linear(c,full,[cg(0.025,0.005,0.08),cg(0.22,0.025,0.36),cg(0.015,0.02,0.10)],CGPoint(x:0,y:1024),CGPoint(x:1024,y:0))
+        radial(c,CGPoint(x:700,y:760),480,[cg(0.9,0.3,1,0.32),cg(0.9,0.3,1,0)])
+        for i in 0..<5 { ring(c,center:center,radius:CGFloat(260+i*36),color:cg(0.85,0.4,1,0.25),width:4) }
+        centralBadge(c,fill:cg(0.10,0.025,0.18),edge:cg(0.92,0.55,1),mark:cg(0.005,0.045,0.022),radius:285)
     case 6: // Rose Chrome: metallic rose gradient and porcelain medallion.
         linear(c,full,[cg(0.10,0.025,0.06),cg(0.72,0.30,0.39),cg(0.18,0.035,0.13),cg(0.025,0.012,0.035)],CGPoint(x:100,y:1024),CGPoint(x:920,y:0))
         ring(c,center:center,radius:430,color:cg(1,0.80,0.82,0.85),width:10)
@@ -195,7 +219,9 @@ try FileManager.default.createDirectory(at:folder,withIntermediateDirectories:tr
 let designs:[(String,Int)]=[
     ("Spotify_Obsidian_Gold",0),("Spotify_Prism",1),("Spotify_Vinyl_Nocturne",2),
     ("Spotify_Cyber_Jade",3),("Spotify_Solar_Flare",4),("Spotify_Deep_Ocean",5),
-    ("Spotify_Rose_Chrome",6),("Spotify_Pixel_Studio",7)
+    ("Spotify_Rose_Chrome",6),("Spotify_Pixel_Studio",7),
+    ("Spotify_Lunar_Bear",8),("Spotify_Tangerine_Fox",9),
+    ("Spotify_Arctic_Bunny",10),("Spotify_Cosmic_Cat",11)
 ]
 for (name,style) in designs { try render(name,style,to:folder) }
 print("Rendered \(designs.count) installable Vitrine alternate icons at 1024x1024.")
