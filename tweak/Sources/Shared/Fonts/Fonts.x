@@ -225,7 +225,7 @@ NSArray<NSString *> *SGAppFontNames(void) {
 }
 
 NSArray<NSString *> *SGAppFontFamilies(void) {
-    NSArray<NSString *> *all = @[@"Avenir Next", @"Helvetica Neue", @"Futura", @"Gill Sans", @"Optima", @"Georgia", @"Charter", @"Palatino", @"American Typewriter"];
+    NSArray<NSString *> *all = @[@"Avenir Next", @"Avenir", @"Helvetica Neue", @"Futura", @"Gill Sans", @"Optima", @"Georgia", @"Charter", @"Palatino", @"Baskerville", @"Didot", @"American Typewriter", @"Trebuchet MS", @"Verdana", @"Menlo", @"Courier New", @"DIN Alternate"];
     return [all filteredArrayUsingPredicate:[NSPredicate predicateWithBlock:^BOOL(NSString *name, NSDictionary *bindings) {
         return [UIFont fontNamesForFamilyName:name].count > 0;
     }]];
