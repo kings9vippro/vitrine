@@ -56,9 +56,18 @@ private func star(_ c: CGContext, _ point: CGPoint, _ radius: CGFloat, _ color: 
 }
 private func centralBadge(_ c: CGContext, fill: CGColor, edge: CGColor, mark: CGColor, radius: CGFloat = 330) {
     let center = CGPoint(x:512,y:512)
+    // Keep each artwork's bespoke outer medallion, but make the Spotify identity
+    // unmistakable in every variant: the same vivid Spotify-green roundel and
+    // dark three-arc sound mark are always the foreground focal point.
     ellipse(c, CGRect(x:512-radius,y:512-radius,width:radius*2,height:radius*2), fill)
     ring(c, center:center, radius:radius-12, color:edge, width:8)
-    spotifyMark(c, center:center, radius:radius*0.72, ink:mark)
+
+    let logoRadius = radius * 0.77
+    ellipse(c,
+            CGRect(x:center.x-logoRadius,y:center.y-logoRadius,width:logoRadius*2,height:logoRadius*2),
+            cg(0.12,0.95,0.42))
+    ring(c, center:center, radius:logoRadius-5, color:cg(0.015,0.16,0.075,0.72), width:5)
+    spotifyMark(c, center:center, radius:logoRadius*0.78, ink:cg(0.005,0.045,0.022), widthScale:1.16)
 }
 private func render(_ name: String, _ style: Int, to folder: URL) throws {
     guard let c = CGContext(data:nil, width:1024, height:1024, bitsPerComponent:8, bytesPerRow:4096,
@@ -121,9 +130,7 @@ private func render(_ name: String, _ style: Int, to folder: URL) throws {
                 path(c,rect,cg(0.06,0.35,0.20,0.55))
             }
         }}
-        path(c,CGRect(x:160,y:160,width:704,height:704),cg(0.01,0.10,0.06))
-        ring(c,center:center,radius:345,color:cg(0.16,1,0.48),width:16)
-        spotifyMark(c,center:center,radius:310,ink:cg(0.18,1,0.48),widthScale:1.25)
+        centralBadge(c,fill:cg(0.01,0.10,0.06),edge:cg(0.16,1,0.48),mark:cg(0.005,0.045,0.022),radius:345)
     }
     guard let image=c.makeImage() else { throw NSError(domain:"VitrineIcon",code:2) }
     let url=folder.appendingPathComponent(name+".png")
