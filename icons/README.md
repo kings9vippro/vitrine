@@ -35,16 +35,27 @@ draws the same shape in code (`vitrineMark` in `App/ModSettings.x`).
 
 ## First-party Spotify-style variants
 
-The IPA build runs `scripts/render-spotify-icons.swift` before collecting alternate icons. It draws six original
-1024 × 1024 variants with Core Graphics (no downloaded logo packs or third-party runtime dependency):
+The macOS build runs `scripts/render-spotify-icons.swift` before collecting alternate icons.
+The renderer creates eight original, full-bleed 1024 × 1024 PNG artworks using Core Graphics:
 
-- `Spotify_20th_Anniversary` — emerald metallic disc with the Spotify sound mark.
-- `Spotify_Liquid_Glass` — cyan glass orb and dark Spotify mark.
-- `Spotify_Neon_Pulse` — violet/cyan neon rings.
-- `Spotify_Carbon_Black` — carbon texture with a Spotify-green mark.
-- `Spotify_Aurora` — blue/teal aurora gradient.
-- `Spotify_Retro_Pixel` — pixel-inspired green edition.
+| Alternate icon name | Artwork direction |
+| --- | --- |
+| `Spotify_Obsidian_Gold` | Obsidian glass, gold orbit, emerald sound mark |
+| `Spotify_Prism` | Refracted spectral facets and porcelain medallion |
+| `Spotify_Vinyl_Nocturne` | Dark vinyl grooves and emerald center label |
+| `Spotify_Cyber_Jade` | Jade energy portal and luminous rings |
+| `Spotify_Solar_Flare` | Amber solar flare over deep plum |
+| `Spotify_Deep_Ocean` | Blue sonar rings and aqua sound mark |
+| `Spotify_Rose_Chrome` | Rose-metal gradient and porcelain medallion |
+| `Spotify_Pixel_Studio` | Pixel field and high-contrast green sound mark |
 
-They are generated into this directory on the macOS build runner, then the existing alternate-icon packager
-adds their iPhone and iPad renditions to the app's `Info.plist`. The existing Appearance > App icon picker
-reads the packaged names automatically; no separate settings screen or new preference key is needed.
+These are artwork variants for the Spotify-based Vitrine app, not Spotify-issued anniversary
+artwork. Each image is square and full bleed; iOS applies the system icon mask. The existing
+`scripts/add-icons.sh` creates the required iPhone and iPad renditions and registers each name
+under `CFBundleAlternateIcons` in both icon dictionaries present in the app's Info.plist.
+The existing Appearance > App icon picker reads those packaged entries, so there is no second
+picker or parallel preference system.
+
+The `icon-artwork` job in `.github/workflows/checks.yml` compiles and runs the Swift renderer
+on macOS and checks that all eight files are valid 1024 × 1024 PNGs before the change is treated
+as verified. The actual IPA still needs the normal `build-ipa.yml` workflow with a valid input IPA.
