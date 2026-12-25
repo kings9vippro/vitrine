@@ -110,8 +110,7 @@ UIViewController *SGAboutPage(void) {
                                        ^{ SGShareDiagnostics(weakPage, ^{ [weakPage readValues]; }); }), @"stethoscope"),
         ]),
         SGSection(nil, @[clearKeys, reset]),
-    ] footer:nil];
+    ] footer:@"Developed by Phạm Anh Khôi"];
     weakPage = page;
-    page.footer = @"Developed by Phạm Anh Khôi";
     return page;
 }
