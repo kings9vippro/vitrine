@@ -6,13 +6,23 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 APP="$1"
 PLIST="$APP/Info.plist"
-# Generate the six first-party Spotify-style variants from source before collecting PNGs.
+# Generate the first-party Spotify-marked variants from source before collecting PNGs.
 # The renderer uses only Apple frameworks available on the macOS build runner.
 if command -v swift >/dev/null 2>&1 && [ -f "$ROOT/scripts/render-spotify-icons.swift" ]; then
   swift "$ROOT/scripts/render-spotify-icons.swift" "$ROOT/icons"
 fi
 shopt -s nullglob
-ICONS=("$ROOT"/icons/*.png ${2:+"$2"/*.png})
+# Whitelist only renderer-owned variants. Legacy Vitrine artwork and arbitrary PNGs are never packaged.
+NAMES=(
+  Spotify_Obsidian_Gold Spotify_Prism Spotify_Vinyl_Nocturne Spotify_Cyber_Jade
+  Spotify_Solar_Flare Spotify_Deep_Ocean Spotify_Rose_Chrome Spotify_Pixel_Studio
+  Spotify_Lunar_Bear Spotify_Tangerine_Fox Spotify_Arctic_Bunny Spotify_Cosmic_Cat
+)
+ICONS=()
+for name in "${NAMES[@]}"; do
+  png="$ROOT/icons/$name.png"
+  if [ -f "$png" ]; then ICONS+=("$png"); fi
+done
 shopt -u nullglob
 [ ${#ICONS[@]} -gt 0 ] || exit 0
 echo "==> adding ${#ICONS[@]} alternate icons"
