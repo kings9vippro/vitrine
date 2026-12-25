@@ -152,6 +152,24 @@ private func drawCharacter(_ c: CGContext, style: Int) {
         ellipse(c,CGRect(x:x-42,y:y+29,width:17,height:24),cg(0.08,0.12,0.25)); ellipse(c,CGRect(x:x+25,y:y+29,width:17,height:24),cg(0.08,0.12,0.25))
         ellipse(c,CGRect(x:x-63,y:y-18,width:38,height:26),cg(0.94,0.20,0.36)); ellipse(c,CGRect(x:x+25,y:y-18,width:38,height:26),cg(0.94,0.20,0.36))
         star(c,CGPoint(x:x+88,y:y+105),27,cg(1,0.86,0.18))
+    case 17: // Doraemon: blue robotic cat, white face, red nose, whiskers and bell.
+        ellipse(c,CGRect(x:x-78,y:y-30,width:156,height:160),cg(0.06,0.43,0.91))
+        ellipse(c,CGRect(x:x-64,y:y-2,width:128,height:108),cg(0.98,0.98,0.96))
+        ellipse(c,CGRect(x:x-32,y:y+57,width:18,height:31),cg(0.025,0.035,0.065))
+        ellipse(c,CGRect(x:x+14,y:y+57,width:18,height:31),cg(0.025,0.035,0.065))
+        ellipse(c,CGRect(x:x-9,y:y+28,width:18,height:18),cg(0.96,0.12,0.16))
+        ellipse(c,CGRect(x:x-3,y:y+34,width:5,height:5),cg(1,0.72,0.72))
+        ellipse(c,CGRect(x:x-4,y:y+3,width:8,height:5),cg(0.025,0.035,0.065))
+        line(c,[CGPoint(x:x-47,y:y+23),CGPoint(x:x-91,y:y+34)],dark,4)
+        line(c,[CGPoint(x:x-48,y:y+8),CGPoint(x:x-94,y:y+8)],dark,4)
+        line(c,[CGPoint(x:x-46,y:y-8),CGPoint(x:x-88,y:y-20)],dark,4)
+        line(c,[CGPoint(x:x+47,y:y+23),CGPoint(x:x+91,y:y+34)],dark,4)
+        line(c,[CGPoint(x:x+48,y:y+8),CGPoint(x:x+94,y:y+8)],dark,4)
+        line(c,[CGPoint(x:x+46,y:y-8),CGPoint(x:x+88,y:y-20)],dark,4)
+        // Red collar and golden bell.
+        line(c,[CGPoint(x:x-53,y:y-40),CGPoint(x:x+53,y:y-40)],cg(0.95,0.08,0.12),12)
+        ellipse(c,CGRect(x:x-16,y:y-58,width:32,height:32),cg(1,0.76,0.12))
+        ellipse(c,CGRect(x:x-4,y:y-50,width:8,height:8),cg(0.45,0.24,0.02))
     default: // Red web-slinging hero mask.
         ellipse(c,CGRect(x:x-68,y:y-12,width:136,height:130),cg(0.86,0.055,0.10))
         for d in stride(from: -48, through: 48, by: 24) {
@@ -271,10 +289,9 @@ private func render(_ name: String, _ style: Int, to folder: URL) throws {
 let folder=URL(fileURLWithPath:CommandLine.arguments.count>1 ? CommandLine.arguments[1] : "icons",isDirectory:true)
 try FileManager.default.createDirectory(at:folder,withIntermediateDirectories:true)
 let designs:[(String,Int)]=[
-    ("Spotify_Solar_Flare",4),("Spotify_Deep_Ocean",5),("Spotify_Rose_Chrome",6),
-    ("Spotify_Pixel_Studio",7),("Spotify_Lunar_Bear",8),("Spotify_Arctic_Bunny",10),
-    ("Spotify_Cosmic_Cat",11),("Spotify_Pikachu_Thunder",12),("Spotify_Hello_Kitty_Bow",13),
-    ("Spotify_Stitch_Surf",14),("Spotify_Kirby_Star",15),("Spotify_SpiderMan_Web",16)
+    ("Spotify_Lunar_Bear",8),("Spotify_Arctic_Bunny",10),("Spotify_Cosmic_Cat",11),
+    ("Spotify_Pikachu_Thunder",12),("Spotify_Hello_Kitty_Bow",13),("Spotify_Stitch_Surf",14),
+    ("Spotify_Kirby_Star",15),("Spotify_SpiderMan_Web",16),("Spotify_Doraemon",17)
 ]
 for (name,style) in designs { try render(name,style,to:folder) }
 print("Rendered \(designs.count) installable Vitrine alternate icons at 1024x1024.")
