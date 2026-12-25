@@ -30,6 +30,30 @@ jobs:
       - name: Checks
         run: make check
 
+  # Compile and execute the artwork generator on macOS, then verify every emitted icon is a real 1024px PNG.
+  # This runs on pushes to main too; the iOS package jobs below are intentionally pull-request-only.
+  icon-artwork:
+    runs-on: macos-26-intel
+    steps:
+      - uses: actions/checkout@v5
+      - name: Render and validate alternate icons
+        run: |
+          set -euo pipefail
+          out="$(mktemp -d)"
+          swift scripts/render-spotify-icons.swift "$out"
+          expected=(
+            Spotify_Obsidian_Gold Spotify_Prism Spotify_Vinyl_Nocturne Spotify_Cyber_Jade
+            Spotify_Solar_Flare Spotify_Deep_Ocean Spotify_Rose_Chrome Spotify_Pixel_Studio
+          )
+          for name in "${expected[@]}"; do
+            file="$out/$name.png"
+            test -s "$file"
+            dimensions="$(sips -g pixelWidth -g pixelHeight "$file" | awk '/pixelWidth|pixelHeight/ {printf "%s ", $2}')"
+            test "$dimensions" = "1024 1024 "
+            file "$file" | grep -q 'PNG image'
+          done
+          test "$(find "$out" -maxdepth 1 -name '*.png' | wc -l | tr -d ' ')" = "${#expected[@]}"
+          echo "Validated ${#expected[@]} installable alternate icon PNGs."
   # The tweak built as release.yml builds it, with the same Theos and tools. The flag table is read out of
   # Spotify's binary and comes to release.yml from a secret a pull request cannot see, so an empty one is
   # written here: it compiles every user of the table, and only the All flags page would show nothing.
