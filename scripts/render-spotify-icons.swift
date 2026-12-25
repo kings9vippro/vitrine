@@ -89,11 +89,23 @@ private func drawMascot(_ c: CGContext, style: Int) {
     body.addLine(to:CGPoint(x:center.x+82,y:center.y-92))
     body.addQuadCurve(to:CGPoint(x:center.x-82,y:center.y-92),control:CGPoint(x:center.x,y:center.y-48))
     body.closeSubpath(); c.addPath(body); c.setFillColor(p.0); c.fillPath()
-    // Fox/cat ears and face, deliberately geometric so it remains crisp at icon size.
-    polygon(c,[CGPoint(x:center.x-66,y:center.y+35),CGPoint(x:center.x-78,y:center.y+105),CGPoint(x:center.x-18,y:center.y+75)],p.0)
-    polygon(c,[CGPoint(x:center.x+66,y:center.y+35),CGPoint(x:center.x+78,y:center.y+105),CGPoint(x:center.x+18,y:center.y+75)],p.0)
-    polygon(c,[CGPoint(x:center.x-57,y:center.y+48),CGPoint(x:center.x-65,y:center.y+88),CGPoint(x:center.x-31,y:center.y+68)],p.1)
-    polygon(c,[CGPoint(x:center.x+57,y:center.y+48),CGPoint(x:center.x+65,y:center.y+88),CGPoint(x:center.x+31,y:center.y+68)],p.1)
+    // Distinct silhouettes: round bear ears, long bunny ears, or pointed fox/cat ears.
+    if style == 8 {
+        ellipse(c,CGRect(x:center.x-78,y:center.y+45,width:54,height:54),p.0)
+        ellipse(c,CGRect(x:center.x+24,y:center.y+45,width:54,height:54),p.0)
+        ellipse(c,CGRect(x:center.x-65,y:center.y+58,width:28,height:28),p.1)
+        ellipse(c,CGRect(x:center.x+37,y:center.y+58,width:28,height:28),p.1)
+    } else if style == 10 {
+        ellipse(c,CGRect(x:center.x-64,y:center.y+48,width:38,height:100),p.0)
+        ellipse(c,CGRect(x:center.x+26,y:center.y+48,width:38,height:100),p.0)
+        ellipse(c,CGRect(x:center.x-54,y:center.y+65,width:18,height:65),p.1)
+        ellipse(c,CGRect(x:center.x+36,y:center.y+65,width:18,height:65),p.1)
+    } else {
+        polygon(c,[CGPoint(x:center.x-66,y:center.y+35),CGPoint(x:center.x-78,y:center.y+105),CGPoint(x:center.x-18,y:center.y+75)],p.0)
+        polygon(c,[CGPoint(x:center.x+66,y:center.y+35),CGPoint(x:center.x+78,y:center.y+105),CGPoint(x:center.x+18,y:center.y+75)],p.0)
+        polygon(c,[CGPoint(x:center.x-57,y:center.y+48),CGPoint(x:center.x-65,y:center.y+88),CGPoint(x:center.x-31,y:center.y+68)],p.1)
+        polygon(c,[CGPoint(x:center.x+57,y:center.y+48),CGPoint(x:center.x+65,y:center.y+88),CGPoint(x:center.x+31,y:center.y+68)],p.1)
+    }
     ellipse(c,CGRect(x:center.x-68,y:center.y-12,width:136,height:126),p.0)
     // Headphone arc and ear cups.
     c.addArc(center:center,radius:78,startAngle:CGFloat.pi*0.10,endAngle:CGFloat.pi*0.90,clockwise:false)
