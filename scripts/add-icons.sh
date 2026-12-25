@@ -14,9 +14,9 @@ fi
 shopt -s nullglob
 # Whitelist only renderer-owned variants. Legacy Vitrine artwork and arbitrary PNGs are never packaged.
 NAMES=(
-  Spotify_Obsidian_Gold Spotify_Prism Spotify_Vinyl_Nocturne Spotify_Cyber_Jade
   Spotify_Solar_Flare Spotify_Deep_Ocean Spotify_Rose_Chrome Spotify_Pixel_Studio
-  Spotify_Lunar_Bear Spotify_Tangerine_Fox Spotify_Arctic_Bunny Spotify_Cosmic_Cat
+  Spotify_Lunar_Bear Spotify_Arctic_Bunny Spotify_Cosmic_Cat Spotify_Pikachu_Thunder
+  Spotify_Hello_Kitty_Bow Spotify_Stitch_Surf Spotify_Kirby_Star Spotify_SpiderMan_Web
 )
 ICONS=()
 for name in "${NAMES[@]}"; do
