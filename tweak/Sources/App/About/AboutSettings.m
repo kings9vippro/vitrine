@@ -112,5 +112,6 @@ UIViewController *SGAboutPage(void) {
         SGSection(nil, @[clearKeys, reset]),
     ] footer:nil];
     weakPage = page;
+    page.footer = @"Developed by Phạm Anh Khôi";
     return page;
 }
