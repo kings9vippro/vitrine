@@ -1,60 +1,34 @@
-# Alternate icons
+# Spotify alternate icons
 
-Each `NAME.png` here becomes an app icon that Appearance > App icon offers. `scripts/add-icons.sh`
-scales it for iPhone and iPad and adds it to Spotify's `Info.plist`; the IPA build (`pipeline.sh`) and the
-simulator build (`sim-build.sh`) both run it. `--eevee-icons` adds EeveeSpotify's
-([docs/eevee-icons.md](../docs/eevee-icons.md)), which are not kept here.
+Only the twelve renderer-owned Spotify designs below are packaged as first-party alternate icons.
+Legacy Vitrine-only PNG artwork has been removed from this directory and is not included in the IPA.
 
-- Square, 1024 × 1024, no transparency.
-- `NAME` is letters, digits, `_` and `-`. An `_` shows as a space in the list.
-
-`Vitrine.png` is colored light seen through ribbed glass, drawn by `source/reeded-light.html` (the idea is
-in `source/reeded-light.md`) with seed 7. Open the page to try other seeds and settings, or render one
-headless at 1024 × 1024 from the repository's root:
-
-    "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --hide-scrollbars \
-      --window-size=1024,1024 --virtual-time-budget=60000 --screenshot=icons/Vitrine.png \
-      "file://$PWD/icons/source/reeded-light.html?render=1&seed=7"
-
-`Vitrine_Aqua.png`, `Vitrine_Lime.png` and `Vitrine_Gold.png` are `Vitrine.png` with its hues turned by
-220, 120 and 40 degrees. `source/hue.py` makes them:
-
-    uv run --with pillow python icons/source/hue.py icons/Vitrine.png icons \
-      Vitrine_Aqua=220 Vitrine_Lime=120 Vitrine_Gold=40
-
-`Vitrine_Disco.png` comes from the same page with seed 3. The light is mixed from three colors, and the
-page's `palette` address setting replaces them, as hex without `#`. Here they are magenta, cyan and gold:
-
-    "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --hide-scrollbars \
-      --window-size=1024,1024 --virtual-time-budget=60000 --screenshot=icons/Vitrine_Disco.png \
-      "file://$PWD/icons/source/reeded-light.html?render=1&seed=3&palette=ff2bd6,22d3ee,ffd23f"
-
-`source/vitrine-mark.svg` is the mark in one color: the icon's ball sliced by reeded glass, in four
-reeds so it reads at 24pt. The tweak
-draws the same shape in code (`vitrineMark` in `App/ModSettings.x`).
-
-## First-party Spotify-style variants
-
-The macOS build runs `scripts/render-spotify-icons.swift` before collecting alternate icons.
-The renderer creates eight original, full-bleed 1024 × 1024 PNG artworks using Core Graphics:
-
-| Alternate icon name | Artwork direction |
+| Icon name | Design |
 | --- | --- |
-| `Spotify_Obsidian_Gold` | Obsidian glass, gold orbit, emerald sound mark |
-| `Spotify_Prism` | Refracted spectral facets and porcelain medallion |
-| `Spotify_Vinyl_Nocturne` | Dark vinyl grooves and emerald center label |
-| `Spotify_Cyber_Jade` | Jade energy portal and luminous rings |
-| `Spotify_Solar_Flare` | Amber solar flare over deep plum |
-| `Spotify_Deep_Ocean` | Blue sonar rings and aqua sound mark |
-| `Spotify_Rose_Chrome` | Rose-metal gradient and porcelain medallion |
-| `Spotify_Pixel_Studio` | Pixel field and high-contrast green sound mark |
+| `Spotify_Obsidian_Gold` | Obsidian glass, gold orbit and emerald Spotify mark |
+| `Spotify_Prism` | Refracted spectral facets |
+| `Spotify_Vinyl_Nocturne` | Vinyl grooves and green Spotify medallion |
+| `Spotify_Cyber_Jade` | Jade energy portal |
+| `Spotify_Solar_Flare` | Amber solar flare |
+| `Spotify_Deep_Ocean` | Blue sonar rings |
+| `Spotify_Rose_Chrome` | Rose-metal finish |
+| `Spotify_Pixel_Studio` | Pixel-art treatment |
+| `Spotify_Lunar_Bear` | Lunar bear mascot and indigo orbit |
+| `Spotify_Tangerine_Fox` | Tangerine fox mascot |
+| `Spotify_Arctic_Bunny` | Arctic bunny mascot |
+| `Spotify_Cosmic_Cat` | Cosmic cat mascot |
 
-Every design keeps a large, unmistakable Spotify-green circular logo with the dark three-arc Spotify sound mark in the foreground; only the surrounding material, lighting and color treatment change. These are original artwork variants for the Spotify-based Vitrine app, not Spotify-issued anniversary artwork. Each image is square and full bleed; iOS applies the system icon mask. The existing
-`scripts/add-icons.sh` creates the required iPhone and iPad renditions and registers each name
-under `CFBundleAlternateIcons` in both icon dictionaries present in the app's Info.plist.
-The existing Appearance > App icon picker reads those packaged entries, so there is no second
-picker or parallel preference system.
+Every icon is drawn by `scripts/render-spotify-icons.swift` as a full-bleed 1024 × 1024 PNG.
+Every design retains the Spotify-green roundel and the three-arc Spotify sound mark as its main
+recognition element. Mascots and theme colors are supporting artwork; none replaces the Spotify mark.
+The artwork is original Vitrine styling, not official Spotify-issued artwork.
 
-The `icon-artwork` job in `.github/workflows/checks.yml` compiles and runs the Swift renderer
-on macOS and checks that all eight files are valid 1024 × 1024 PNGs before the change is treated
-as verified. The actual IPA still needs the normal `build-ipa.yml` workflow with a valid input IPA.
+The existing Appearance > App icon picker (`SGAppIconRow`) reads alternate icon entries from
+the app's `Info.plist`, displays the actual icon images, and changes the home-screen icon using
+iOS `setAlternateIconName`. `scripts/add-icons.sh` explicitly whitelists these twelve names,
+creates iPhone/iPad renditions, and registers them in both icon dictionaries. Unrelated PNGs
+cannot accidentally enter the picker or IPA.
+
+The `icon-artwork` job in `.github/workflows/checks.yml` compiles and executes the renderer
+on macOS, then validates all twelve PNGs as 1024 × 1024 images. The normal IPA workflow is still
+required to package and install the resulting application.
