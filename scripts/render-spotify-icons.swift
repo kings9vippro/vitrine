@@ -121,6 +121,52 @@ private func drawMascot(_ c: CGContext, style: Int) {
     star(c,CGPoint(x:center.x+88,y:center.y+94),12,p.1)
     c.restoreGState()
 }
+private func drawCharacter(_ c: CGContext, style: Int) {
+    // Character portraits with signature props; Spotify remains the main focal point.
+    let x: CGFloat = 190, y: CGFloat = 820
+    let dark = cg(0.025,0.035,0.065)
+    c.saveGState()
+    switch style {
+    case 12: // Electric mouse: lightning ears, red cheeks and bolt tail.
+        polygon(c,[CGPoint(x:x-45,y:y+55),CGPoint(x:x-88,y:y+145),CGPoint(x:x-22,y:y+110)],cg(1,0.78,0.08))
+        polygon(c,[CGPoint(x:x+45,y:y+55),CGPoint(x:x+82,y:y+150),CGPoint(x:x+22,y:y+110)],cg(1,0.78,0.08))
+        ellipse(c,CGRect(x:x-68,y:y-12,width:136,height:128),cg(1,0.82,0.12))
+        ellipse(c,CGRect(x:x-42,y:y+35,width:13,height:18),dark); ellipse(c,CGRect(x:x+29,y:y+35,width:13,height:18),dark)
+        ellipse(c,CGRect(x:x-62,y:y+2,width:25,height:25),cg(1,0.18,0.20)); ellipse(c,CGRect(x:x+37,y:y+2,width:25,height:25),cg(1,0.18,0.20))
+        line(c,[CGPoint(x:x+66,y:y-50),CGPoint(x:x+100,y:y-18),CGPoint(x:x+76,y:y-5),CGPoint(x:x+112,y:y+28)],cg(1,0.82,0.12),13)
+    case 13: // White bow cat with a heart charm.
+        ellipse(c,CGRect(x:x-70,y:y-8,width:140,height:126),cg(0.98,0.97,0.91))
+        ellipse(c,CGRect(x:x-42,y:y+35,width:11,height:15),dark); ellipse(c,CGRect(x:x+31,y:y+35,width:11,height:15),dark)
+        line(c,[CGPoint(x:x-58,y:y+23),CGPoint(x:x-88,y:y+32)],dark,4); line(c,[CGPoint(x:x-58,y:y+5),CGPoint(x:x-88,y:y+2)],dark,4)
+        line(c,[CGPoint(x:x+58,y:y+23),CGPoint(x:x+88,y:y+32)],dark,4); line(c,[CGPoint(x:x+58,y:y+5),CGPoint(x:x+88,y:y+2)],dark,4)
+        ellipse(c,CGRect(x:x+24,y:y+83,width:42,height:28),cg(1,0.20,0.42)); ellipse(c,CGRect(x:x+7,y:y+83,width:28,height:28),cg(1,0.20,0.42))
+    case 14: // Blue alien with oversized ears and surfboard.
+        polygon(c,[CGPoint(x:x-55,y:y+42),CGPoint(x:x-125,y:y+118),CGPoint(x:x-95,y:y-10),CGPoint(x:x-40,y:y+4)],cg(0.10,0.48,0.95))
+        polygon(c,[CGPoint(x:x+55,y:y+42),CGPoint(x:x+125,y:y+118),CGPoint(x:x+95,y:y-10),CGPoint(x:x+40,y:y+4)],cg(0.10,0.48,0.95))
+        ellipse(c,CGRect(x:x-70,y:y-12,width:140,height:130),cg(0.12,0.55,0.98))
+        ellipse(c,CGRect(x:x-44,y:y+37,width:25,height:30),cg(0.98,0.98,1)); ellipse(c,CGRect(x:x+19,y:y+37,width:25,height:30),cg(0.98,0.98,1))
+        ellipse(c,CGRect(x:x-35,y:y+45,width:12,height:18),dark); ellipse(c,CGRect(x:x+25,y:y+45,width:12,height:18),dark)
+        line(c,[CGPoint(x:x-94,y:y-92),CGPoint(x:x+96,y:y-92)],cg(1,0.36,0.26),12)
+    case 15: // Pink round star friend.
+        ellipse(c,CGRect(x:x-67,y:y-18,width:134,height:132),cg(1,0.48,0.70))
+        ellipse(c,CGRect(x:x-42,y:y+29,width:17,height:24),cg(0.08,0.12,0.25)); ellipse(c,CGRect(x:x+25,y:y+29,width:17,height:24),cg(0.08,0.12,0.25))
+        ellipse(c,CGRect(x:x-63,y:y-18,width:38,height:26),cg(0.94,0.20,0.36)); ellipse(c,CGRect(x:x+25,y:y-18,width:38,height:26),cg(0.94,0.20,0.36))
+        star(c,CGPoint(x:x+88,y:y+105),27,cg(1,0.86,0.18))
+    default: // Red web-slinging hero mask.
+        ellipse(c,CGRect(x:x-68,y:y-12,width:136,height:130),cg(0.86,0.055,0.10))
+        for d in stride(from: -48, through: 48, by: 24) {
+            line(c,[CGPoint(x:x+CGFloat(d),y:y+108),CGPoint(x:x,y:y+54),CGPoint(x:x-CGFloat(d),y:y-8)],cg(0.16,0.18,0.24,0.75),3)
+        }
+        line(c,[CGPoint(x:x-58,y:y+55),CGPoint(x:x,y:y+44),CGPoint(x:x+58,y:y+55)],cg(0.16,0.18,0.24,0.75),3)
+        polygon(c,[CGPoint(x:x-52,y:y+46),CGPoint(x:x-12,y:y+34),CGPoint(x:x-28,y:y+10)],cg(0.94,0.98,1))
+        polygon(c,[CGPoint(x:x+52,y:y+46),CGPoint(x:x+12,y:y+34),CGPoint(x:x+28,y:y+10)],cg(0.94,0.98,1))
+    }
+    c.addArc(center:CGPoint(x:x,y:y+28),radius:82,startAngle:CGFloat.pi*0.10,endAngle:CGFloat.pi*0.90,clockwise:false)
+    c.setStrokeColor(cg(0.18,0.96,0.52)); c.setLineWidth(9); c.strokePath()
+    ellipse(c,CGRect(x:x-92,y:y+16,width:20,height:42),cg(0.18,0.96,0.52))
+    ellipse(c,CGRect(x:x+72,y:y+16,width:20,height:42),cg(0.18,0.96,0.52))
+    c.restoreGState()
+}
 private func centralBadge(_ c: CGContext, fill: CGColor, edge: CGColor, mark: CGColor, radius: CGFloat = 330) {
     let center = CGPoint(x:512,y:512)
     // Keep each artwork's bespoke outer medallion, but make the Spotify identity
@@ -189,11 +235,6 @@ private func render(_ name: String, _ style: Int, to folder: URL) throws {
         radial(c,CGPoint(x:740,y:760),420,[cg(0.8,0.65,1,0.24),cg(0.8,0.65,1,0)])
         for i in 0..<4 { ring(c,center:center,radius:CGFloat(300+i*34),color:cg(0.8,0.72,1,0.22),width:4) }
         centralBadge(c,fill:cg(0.07,0.055,0.16),edge:cg(0.86,0.76,1),mark:cg(0.005,0.045,0.022),radius:285)
-    case 9: // Tangerine Fox: vivid citrus and warm porcelain.
-        linear(c,full,[cg(0.12,0.025,0.008),cg(0.95,0.28,0.04),cg(0.28,0.055,0.012)],CGPoint(x:0,y:1024),CGPoint(x:1024,y:0))
-        radial(c,CGPoint(x:300,y:760),440,[cg(1,0.82,0.35,0.45),cg(1,0.82,0.35,0)])
-        ring(c,center:center,radius:410,color:cg(1,0.78,0.35,0.75),width:8)
-        centralBadge(c,fill:cg(0.16,0.055,0.015),edge:cg(1,0.72,0.3),mark:cg(0.005,0.045,0.022),radius:290)
     case 10: // Arctic Bunny: ice blue aurora.
         linear(c,full,[cg(0.005,0.035,0.09),cg(0.02,0.36,0.48),cg(0.04,0.08,0.25)],CGPoint(x:0,y:1024),CGPoint(x:1024,y:0))
         for i in 0..<7 { ring(c,center:center,radius:CGFloat(190+i*35),color:cg(0.38,0.9,1,0.20),width:5) }
@@ -219,7 +260,8 @@ private func render(_ name: String, _ style: Int, to folder: URL) throws {
         }}
         centralBadge(c,fill:cg(0.01,0.10,0.06),edge:cg(0.16,1,0.48),mark:cg(0.005,0.045,0.022),radius:345)
     }
-    drawMascot(c,style:style)
+    if style == 8 || style == 10 || style == 11 { drawMascot(c,style:style) }
+    else if style >= 12 { drawCharacter(c,style:style) }
     guard let image=c.makeImage() else { throw NSError(domain:"VitrineIcon",code:2) }
     let url=folder.appendingPathComponent(name+".png")
     guard let destination=CGImageDestinationCreateWithURL(url as CFURL,UTType.png.identifier as CFString,1,nil) else { throw NSError(domain:"VitrineIcon",code:3) }
@@ -229,11 +271,10 @@ private func render(_ name: String, _ style: Int, to folder: URL) throws {
 let folder=URL(fileURLWithPath:CommandLine.arguments.count>1 ? CommandLine.arguments[1] : "icons",isDirectory:true)
 try FileManager.default.createDirectory(at:folder,withIntermediateDirectories:true)
 let designs:[(String,Int)]=[
-    ("Spotify_Obsidian_Gold",0),("Spotify_Prism",1),("Spotify_Vinyl_Nocturne",2),
-    ("Spotify_Cyber_Jade",3),("Spotify_Solar_Flare",4),("Spotify_Deep_Ocean",5),
-    ("Spotify_Rose_Chrome",6),("Spotify_Pixel_Studio",7),
-    ("Spotify_Lunar_Bear",8),("Spotify_Tangerine_Fox",9),
-    ("Spotify_Arctic_Bunny",10),("Spotify_Cosmic_Cat",11)
+    ("Spotify_Solar_Flare",4),("Spotify_Deep_Ocean",5),("Spotify_Rose_Chrome",6),
+    ("Spotify_Pixel_Studio",7),("Spotify_Lunar_Bear",8),("Spotify_Arctic_Bunny",10),
+    ("Spotify_Cosmic_Cat",11),("Spotify_Pikachu_Thunder",12),("Spotify_Hello_Kitty_Bow",13),
+    ("Spotify_Stitch_Surf",14),("Spotify_Kirby_Star",15),("Spotify_SpiderMan_Web",16)
 ]
 for (name,style) in designs { try render(name,style,to:folder) }
 print("Rendered \(designs.count) installable Vitrine alternate icons at 1024x1024.")
