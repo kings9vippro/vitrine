@@ -6,6 +6,11 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 APP="$1"
 PLIST="$APP/Info.plist"
+# Generate the six first-party Spotify-style variants from source before collecting PNGs.
+# The renderer uses only Apple frameworks available on the macOS build runner.
+if command -v swift >/dev/null 2>&1 && [ -f "$ROOT/scripts/render-spotify-icons.swift" ]; then
+  swift "$ROOT/scripts/render-spotify-icons.swift" "$ROOT/icons"
+fi
 shopt -s nullglob
 ICONS=("$ROOT"/icons/*.png ${2:+"$2"/*.png})
 shopt -u nullglob
