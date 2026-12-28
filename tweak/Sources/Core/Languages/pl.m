@@ -2933,4 +2933,6 @@ const char *const SGLanguage_pl[] = {
     "Rich", "Obfity",
     "Detected device", "Wykryte urządzenie",
     0,
+    "Fake Dynamic Island", "Fałszywa Dynamic Island",
+    "Show a compact now-playing capsule on iPhones without native Dynamic Island", "Pokaż kompaktową kapsułę odtwarzania na iPhone’ach bez natywnej Dynamic Island",
 };
