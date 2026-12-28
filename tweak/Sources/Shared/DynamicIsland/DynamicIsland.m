@@ -204,8 +204,9 @@ void SGDynamicIslandUpdate(UIView *playerPlane) {
 
     // Native Dynamic Island devices already have the real system feature. This app-only visual is
     // for older notched iPhones; never spoof SpringBoard or replace system aperture components.
-    if (!window || !SGFlag(SGKeyDynamicIsland, NO) || !SGDeviceHasNotch()
-        || SGDeviceHasDynamicIsland() || !state.track || !SGURIString(state.track.URI)
+    if (!window || UIDevice.currentDevice.userInterfaceIdiom != UIUserInterfaceIdiomPhone
+        || !SGFlag(SGKeyDynamicIsland, NO) || SGDeviceHasDynamicIsland()
+        || !state.track || !SGURIString(state.track.URI)
         || window.bounds.size.width > window.bounds.size.height) {
         SGDynamicIslandRemove(playerPlane);
         return;
@@ -220,10 +221,11 @@ void SGDynamicIslandUpdate(UIView *playerPlane) {
 
     // Center the capsule inside the physical notch/status cutout. The safe-area value varies by
     // model and orientation; no hard-coded XR-only offsets or SpringBoard frame replacements.
-    CGFloat width = MIN(184, window.bounds.size.width - 40);
-    CGFloat height = 38;
+    BOOL hasNotch = SGDeviceHasNotch();
+    CGFloat width = MIN(hasNotch ? 184 : 152, window.bounds.size.width - 40);
+    CGFloat height = hasNotch ? 38 : 28;
     CGFloat safeTop = window.safeAreaInsets.top;
-    CGFloat top = MAX(5, (safeTop - height) / 2);
+    CGFloat top = hasNotch ? MAX(5, (safeTop - height) / 2) : 4;
     island.frame = CGRectMake((window.bounds.size.width - width) / 2, top, width, height);
     [island applyState:state];
     if (island.superview != window) [window addSubview:island];
@@ -231,7 +233,7 @@ void SGDynamicIslandUpdate(UIView *playerPlane) {
 
 NSArray<SGModRow *> *SGDynamicIslandSettingsRows(void) {
     SGModRow *row = SGOptionRow(SGL(@"Fake Dynamic Island"),
-        SGL(@"Show a compact now-playing capsule in the notch on older iPhones"), SGKeyDynamicIsland);
+        SGL(@"Show a compact now-playing capsule on iPhones without native Dynamic Island"), SGKeyDynamicIsland);
     row.searchTerms = @[@"Dynamic Island", @"Notch", @"Now Playing capsule"];
     return @[SGWithSymbol(row, @"capsule")];
 }
