@@ -196,15 +196,14 @@ void SGSnowUpdate(UIView *plane) {
         // Four restrained depth planes: distant glow, tiny flakes, mid-depth crystals,
         // and a few larger foreground flakes. Rich changes density, not particle size.
         NSMutableArray<CAEmitterCell *> *cells = [NSMutableArray arrayWithCapacity:4];
-        NSArray<CAEmitterCell *> *candidates = @[
-            snowCell(softFlakeImage(), 0.24, 19, 0.78 * density, 19, -0.8, screenScale),
-            snowCell(crystalImage(),   0.15, 25, 0.56 * density, 17,  0.7, screenScale),
-            snowCell(crystalImage(),   0.21, 32, 0.34 * density, 15, -0.5, screenScale),
-            snowCell(crystalImage(),   0.29, 39, 0.16 * density, 13,  0.9, screenScale)
-        ];
-        for (id candidate in candidates) {
-            if ([candidate isKindOfClass:CAEmitterCell.class]) [cells addObject:candidate];
-        }
+        CAEmitterCell *farGlow = snowCell(softFlakeImage(), 0.24, 19, 0.78 * density, 19, -0.8, screenScale);
+        CAEmitterCell *distant = snowCell(crystalImage(), 0.15, 25, 0.56 * density, 17, 0.7, screenScale);
+        CAEmitterCell *middle = snowCell(crystalImage(), 0.21, 32, 0.34 * density, 15, -0.5, screenScale);
+        CAEmitterCell *foreground = snowCell(crystalImage(), 0.29, 39, 0.16 * density, 13, 0.9, screenScale);
+        if (farGlow) [cells addObject:farGlow];
+        if (distant) [cells addObject:distant];
+        if (middle) [cells addObject:middle];
+        if (foreground) [cells addObject:foreground];
         emitter.emitterCells = cells;
         objc_setAssociatedObject(plane, &kSnowIntensityKey, @(intensity), OBJC_ASSOCIATION_RETAIN_NONATOMIC);
     }
