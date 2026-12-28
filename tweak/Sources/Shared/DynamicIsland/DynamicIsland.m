@@ -186,7 +186,11 @@ void SGDynamicIslandUpdate(UIView *playerPlane) {
 
     sg_dynamicIslandPlane = playerPlane;
     UIWindow *window = playerPlane.window;
-    if (sg_dynamicIslandWindow && sg_dynamicIslandWindow != window) SGDynamicIslandRemove(sg_dynamicIslandPlane);
+    if (sg_dynamicIslandWindow && sg_dynamicIslandWindow != window) {
+        UIWindow *oldWindow = sg_dynamicIslandWindow;
+        [islandInWindow(oldWindow) removeFromSuperview];
+        objc_setAssociatedObject(oldWindow, &kDynamicIslandViewKey, nil, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+    }
     sg_dynamicIslandWindow = window;
     SPTPlayerState *state = SGPlayerState();
 
