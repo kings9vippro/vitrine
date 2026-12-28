@@ -178,10 +178,18 @@ void SGDynamicIslandUpdate(UIView *playerPlane) {
     dispatch_once(&once, ^{
         sg_dynamicIslandObserver = [SGDynamicIslandObserver new];
         SGAddPlayerStateObserver(sg_dynamicIslandObserver);
-        SGObservePrefs(^{ 
+        SGObservePrefs(^{
             UIView *plane = sg_dynamicIslandPlane;
             if (plane) SGDynamicIslandUpdate(plane);
         });
+        [NSNotificationCenter.defaultCenter addObserverForName:SGRNowPlayingArtworkDidChangeNotification
+                                                        object:nil queue:nil
+                                                    usingBlock:^(__unused NSNotification *note) {
+            dispatch_async(dispatch_get_main_queue(), ^{
+                UIView *plane = sg_dynamicIslandPlane;
+                if (plane) SGDynamicIslandUpdate(plane);
+            });
+        }];
     });
 
     sg_dynamicIslandPlane = playerPlane;
