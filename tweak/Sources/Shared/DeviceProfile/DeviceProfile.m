@@ -72,8 +72,8 @@ BOOL SGDeviceHasNotch(void) {
 
 BOOL SGDeviceHasDynamicIsland(void) {
     NSString *machine = SGDeviceHardwareIdentifier();
-    // Dynamic Island first appeared on iPhone 14 Pro/Pro Max; all subsequent numbered iPhone
-    // families (including the 15/16/17 generations) use it. The 14 and 14 Plus do not.
+    // Dynamic Island first appeared on iPhone 14 Pro/Pro Max; later numbered families use it,
+    // except iPhone 16e (iPhone17,5), which retains a physical notch. iPhone 14/14 Plus do not.
     if ([machine isEqualToString:@"iPhone15,2"] || [machine isEqualToString:@"iPhone15,3"]) return YES;
     if ([machine hasPrefix:@"iPhone15,"] || [machine hasPrefix:@"iPhone16,"] ||
         ([machine hasPrefix:@"iPhone17,"] && ![machine isEqualToString:@"iPhone17,5"]) ||
