@@ -120,8 +120,9 @@ void SGSnowUpdate(UIView *plane) {
         [center addObserverForName:UIAccessibilityReduceMotionStatusDidChangeNotification
                             object:nil queue:nil
                         usingBlock:^(__unused NSNotification *note) { refreshSnow(); }];
+        // The system may post this notification off-main; refreshSnow marshals UI work to main.
         [center addObserverForName:NSProcessInfoPowerStateDidChangeNotification
-                            object:nil queue:NSOperationQueue.mainQueue
+                            object:nil queue:nil
                         usingBlock:^(__unused NSNotification *note) { refreshSnow(); }];
         [center addObserverForName:UIApplicationDidBecomeActiveNotification
                             object:nil queue:NSOperationQueue.mainQueue
