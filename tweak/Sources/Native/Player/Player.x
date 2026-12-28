@@ -137,6 +137,11 @@ static UIView *backdropIn(UIView *plane) {
     plane.layer.backgroundColor = NULL;
     if (backdrop.superview != plane) [plane insertSubview:backdrop atIndex:0];
 }
+- (void)viewDidDisappear:(BOOL)animated {
+    UIView *plane = ((UIViewController *)self).viewIfLoaded;
+    %orig;
+    SGDynamicIslandRemove(plane);
+}
 %end
 
 %hook _TtC35NowPlaying_ContentLayerPlatformImpl24AccessibleCollectionView
@@ -206,11 +211,6 @@ static UIFont *timeFont(void) {
         label.font = timeFont();
     });
 }
-- (void)viewDidDisappear:(BOOL)animated {
-    %orig;
-    SGDynamicIslandRemove(((UIViewController *)self).viewIfLoaded);
-}
-
 %end
 
 %ctor {
