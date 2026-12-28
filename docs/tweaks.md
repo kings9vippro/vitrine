@@ -1,5 +1,10 @@
 # Working on the mod
 
+## Player effects
+
+- `Shared/Snow/` draws the optional, non-interactive multi-depth snowfall on both player backgrounds.
+- `Shared/DynamicIsland/` draws an optional Spotify-window now-playing capsule on older notched iPhones. It uses local device classification and Spotify's player state, never SpringBoard hooks; native Dynamic Island devices are left to the system. It is intentionally confined to the full-screen player and does not collect device or network identifiers.
+
 ## Layout
 
     tweak/                      the Theos project: Makefile, control, the bundle filter plist
