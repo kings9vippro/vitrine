@@ -151,14 +151,25 @@ static __weak UIWindow *sg_dynamicIslandWindow;
             __weak typeof(self) weakSelf = self;
             NSURL *url = [NSURL URLWithString:imageURL];
             if (url) {
-                self.artworkTask = [NSURLSession.sharedSession dataTaskWithURL:url completionHandler:^(NSData *data, NSURLResponse *response, NSError *error) {
-                    if (error || !data.length) return;
+                NSMutableURLRequest *request = [NSMutableURLRequest requestWithURL:url
+                    cachePolicy:NSURLRequestReturnCacheDataElseLoad timeoutInterval:12.0];
+                self.artworkTask = [NSURLSession.sharedSession dataTaskWithRequest:request completionHandler:^(NSData *data, NSURLResponse *response, NSError *error) {
+                    // Spotify artwork is optional UI. Reject failed, non-image, or unexpectedly large
+                    // responses before decoding so a bad CDN response cannot spike player memory.
+                    NSHTTPURLResponse *http = [response isKindOfClass:NSHTTPURLResponse.class] ? (NSHTTPURLResponse *)response : nil;
+                    NSString *mime = response.MIMEType.lowercaseString;
+                    const NSUInteger maximumArtworkBytes = 12 * 1024 * 1024;
+                    if (error || http.statusCode < 200 || http.statusCode >= 300
+                        || ![mime hasPrefix:@"image/"] || !data.length || data.length > maximumArtworkBytes
+                        || (response.expectedContentLength > 0 && response.expectedContentLength > maximumArtworkBytes)) return;
                     UIImage *image = [UIImage imageWithData:data];
                     image = image.imageByPreparingForDisplay ?: image;
                     if (!image) return;
                     dispatch_async(dispatch_get_main_queue(), ^{
                         __strong typeof(weakSelf) self = weakSelf;
-                        if (!self || ![self.trackURI isEqualToString:uri] || ![self.artworkURL isEqualToString:imageURL]) return;
+                        // Artwork can be shared by consecutive tracks; URL identity, not track URI,
+                        // determines whether this in-flight image is still the requested one.
+                        if (!self || ![self.artworkURL isEqualToString:imageURL]) return;
                         self.artworkView.image = image;
                     });
                 }];
