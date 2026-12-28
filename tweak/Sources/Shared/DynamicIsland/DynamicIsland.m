@@ -3,7 +3,6 @@
 #import "Shared/DeviceProfile/DeviceProfile.h"
 #import "Shared/Player/PlayerState.h"
 #import "Headers/SPTPlayer.h"
-#import "Redesigned/Kit/SGRBridges.h"
 #import <QuartzCore/QuartzCore.h>
 
 static char kDynamicIslandViewKey;
@@ -17,6 +16,8 @@ static __weak UIWindow *sg_dynamicIslandWindow;
 @property(nonatomic, strong) UIView *waveView;
 @property(nonatomic, strong) NSArray<CALayer *> *waveBars;
 @property(nonatomic, copy) NSString *trackURI;
+@property(nonatomic, copy) NSString *artworkURL;
+@property(nonatomic, strong) NSURLSessionDataTask *artworkTask;
 - (void)applyState:(SPTPlayerState *)state;
 - (void)setWavePlaying:(BOOL)playing;
 @end
@@ -82,13 +83,17 @@ static __weak UIWindow *sg_dynamicIslandWindow;
     [super layoutSubviews];
     CGFloat h = self.bounds.size.height;
     CGFloat art = MIN(24, h - 10);
-    self.artworkView.frame = CGRectMake(7, (h - art) / 2, art, art);
+    BOOL rtl = self.effectiveUserInterfaceLayoutDirection == UIUserInterfaceLayoutDirectionRightToLeft;
+    self.artworkView.frame = CGRectMake(rtl ? self.bounds.size.width - 7 - art : 7, (h - art) / 2, art, art);
     CGFloat waveWidth = 13;
-    self.waveView.frame = CGRectMake(self.bounds.size.width - waveWidth - 9, 0, waveWidth, h);
-    CGFloat textX = CGRectGetMaxX(self.artworkView.frame) + 7;
-    CGFloat textWidth = MAX(12, CGRectGetMinX(self.waveView.frame) - textX - 5);
-    self.titleLabel.frame = CGRectMake(textX, 7, textWidth, 12);
-    self.artistLabel.frame = CGRectMake(textX, 20, textWidth, 10);
+    self.waveView.frame = CGRectMake(rtl ? 9 : self.bounds.size.width - waveWidth - 9, 0, waveWidth, h);
+    CGFloat textX = rtl ? CGRectGetMaxX(self.waveView.frame) + 5 : CGRectGetMaxX(self.artworkView.frame) + 7;
+    CGFloat textWidth = rtl ? CGRectGetMinX(self.artworkView.frame) - textX - 5
+                            : CGRectGetMinX(self.waveView.frame) - textX - 5;
+    self.titleLabel.frame = CGRectMake(textX, 7, MAX(12, textWidth), 12);
+    self.artistLabel.frame = CGRectMake(textX, 20, MAX(12, textWidth), 10);
+    self.titleLabel.textAlignment = rtl ? NSTextAlignmentRight : NSTextAlignmentLeft;
+    self.artistLabel.textAlignment = rtl ? NSTextAlignmentRight : NSTextAlignmentLeft;
     CGFloat heights[] = {7, 13, 9};
     for (NSUInteger i = 0; i < self.waveBars.count; i++) {
         CGFloat barHeight = heights[i];
@@ -124,11 +129,44 @@ static __weak UIWindow *sg_dynamicIslandWindow;
     self.trackURI = uri;
     self.titleLabel.text = track.trackTitle.length ? track.trackTitle : SGL(@"Now Playing");
     self.artistLabel.text = track.artistName.length ? track.artistName : SGL(@"Spotify");
-    NSString *artTrack = nil;
-    UIImage *art = SGRNowPlayingArtwork(&artTrack, NULL);
-    if (![artTrack isEqualToString:uri]) art = nil;
-    if (art && self.artworkView.image != art) self.artworkView.image = art;
-    if (!art) {
+    NSDictionary<NSString *, NSString *> *metadata = [track respondsToSelector:@selector(metadata)] ? track.metadata : nil;
+    NSString *imageValue = nil;
+    for (NSString *key in @[@"image_xlarge_url", @"image_large_url", @"image_url", @"image_small_url"]) {
+        id candidate = metadata[key];
+        if (![candidate isKindOfClass:NSString.class] || ![candidate length]) continue;
+        imageValue = candidate;
+        break;
+    }
+    NSString *imageURL = nil;
+    if ([imageValue hasPrefix:@"https://"]) imageURL = imageValue;
+    else if ([imageValue hasPrefix:@"spotify:image:"]) {
+        imageURL = [@"https://i.scdn.co/image/" stringByAppendingString:[imageValue substringFromIndex:@"spotify:image:".length]];
+    }
+    if (![imageURL isEqualToString:self.artworkURL]) {
+        [self.artworkTask cancel];
+        self.artworkTask = nil;
+        self.artworkURL = imageURL;
+        self.artworkView.image = nil;
+        if (imageURL.length) {
+            __weak typeof(self) weakSelf = self;
+            NSURL *url = [NSURL URLWithString:imageURL];
+            if (url) {
+                self.artworkTask = [NSURLSession.sharedSession dataTaskWithURL:url completionHandler:^(NSData *data, NSURLResponse *response, NSError *error) {
+                    if (error || !data.length) return;
+                    UIImage *image = [UIImage imageWithData:data];
+                    image = image.imageByPreparingForDisplay ?: image;
+                    if (!image) return;
+                    dispatch_async(dispatch_get_main_queue(), ^{
+                        __strong typeof(weakSelf) self = weakSelf;
+                        if (!self || ![self.trackURI isEqualToString:uri] || ![self.artworkURL isEqualToString:imageURL]) return;
+                        self.artworkView.image = image;
+                    });
+                }];
+                [self.artworkTask resume];
+            }
+        }
+    }
+    if (!self.artworkView.image) {
         if (@available(iOS 13.0, *)) self.artworkView.image = [UIImage systemImageNamed:@"music.note"];
     }
     [self setWavePlaying:state.isPlaying && !state.isPaused];
@@ -186,14 +224,6 @@ void SGDynamicIslandUpdate(UIView *playerPlane) {
             UIView *plane = sg_dynamicIslandPlane;
             if (plane) SGDynamicIslandUpdate(plane);
         });
-        [NSNotificationCenter.defaultCenter addObserverForName:SGRNowPlayingArtworkDidChangeNotification
-                                                        object:nil queue:nil
-                                                    usingBlock:^(__unused NSNotification *note) {
-            dispatch_async(dispatch_get_main_queue(), ^{
-                UIView *plane = sg_dynamicIslandPlane;
-                if (plane) SGDynamicIslandUpdate(plane);
-            });
-        }];
     });
 
     sg_dynamicIslandPlane = playerPlane;
