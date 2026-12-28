@@ -2,6 +2,7 @@
 // It is deliberately hosted in the app window (never SpringBoard), is non-interactive,
 // and is removed with the full-screen player. No system status-bar or notification hooks.
 #import <UIKit/UIKit.h>
+#import "Settings/SGModPage.h"
 
 #define SGKeyDynamicIsland @"spotifyglass.dynamicIsland"
 
