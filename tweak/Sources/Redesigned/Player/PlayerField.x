@@ -158,6 +158,11 @@ static SGRArtworkField *fieldIn(UIView *plane) {
     SGRArtworkField *field = plane ? objc_getAssociatedObject(plane, &kFieldKey) : nil;
     [field setProvisionalColor:color];
 }
+- (void)viewDidDisappear:(BOOL)animated {
+    UIView *plane = ((UIViewController *)self).viewIfLoaded;
+    %orig;
+    SGDynamicIslandRemove(plane);
+}
 %end
 
 #pragma mark - the player's own cover
@@ -227,11 +232,6 @@ static char kTrackMetadataKey;
     objc_setAssociatedObject(self, &kTrackMetadataKey, @[metadata, result], OBJC_ASSOCIATION_RETAIN);
     return result;
 }
-- (void)viewDidDisappear:(BOOL)animated {
-    %orig;
-    SGDynamicIslandRemove(((UIViewController *)self).viewIfLoaded);
-}
-
 %end
 
 // A cover that loads after the track changed sets an image and lays nothing out, so the list is looked
