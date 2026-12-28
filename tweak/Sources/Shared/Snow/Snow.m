@@ -21,8 +21,8 @@ static void refreshSnow(void) {
 + (Class)layerClass { return CAEmitterLayer.class; }
 @end
 
-// A small, clean six-arm crystal. Keeping the source artwork compact makes the particles read as
-// snow at phone scale instead of oversized white stars.
+// A compact six-arm crystal. Small source artwork keeps flakes crisp without expensive
+// per-particle drawing or oversized stars on compact displays.
 static UIImage *crystalImage(void) {
     static UIImage *image;
     static dispatch_once_t once;
@@ -53,7 +53,7 @@ static UIImage *crystalImage(void) {
     return image;
 }
 
-// The soft particles provide depth between the sharper crystals.
+// A soft, low-contrast particle creates atmospheric depth behind the sharper crystals.
 static UIImage *softFlakeImage(void) {
     static UIImage *image;
     static dispatch_once_t once;
@@ -69,8 +69,11 @@ static UIImage *softFlakeImage(void) {
             };
             CGFloat locations[] = {0, 0.48, 1};
             CGGradientRef gradient = CGGradientCreateWithColorComponents(space, components, locations, 3);
-            CGContextDrawRadialGradient(context, gradient, CGPointMake(7, 7), 0, CGPointMake(7, 7), 6.5, 0);
-            CGGradientRelease(gradient);
+            if (gradient) {
+                CGContextDrawRadialGradient(context, gradient, CGPointMake(7, 7), 0,
+                                            CGPointMake(7, 7), 6.5, 0);
+                CGGradientRelease(gradient);
+            }
             CGColorSpaceRelease(space);
         }
         image = UIGraphicsGetImageFromCurrentImageContext();
@@ -79,8 +82,31 @@ static UIImage *softFlakeImage(void) {
     return image;
 }
 
+// Hardware-aware quality scaling. The effect remains enabled on older supported devices,
+// but emits fewer particles on low-memory phones instead of forcing the same workload
+// onto every screen. This is a runtime capability check, not a model-name allowlist.
+static CGFloat snowPerformanceScale(void) {
+    uint64_t memory = NSProcessInfo.processInfo.physicalMemory;
+    CGFloat scale = 1.0;
+    if (memory > 0 && memory <= (uint64_t)2 * 1024 * 1024 * 1024) {
+        scale = 0.48;
+    } else if (memory > 0 && memory <= (uint64_t)3 * 1024 * 1024 * 1024) {
+        scale = 0.66;
+    } else if (memory > 0 && memory <= (uint64_t)4 * 1024 * 1024 * 1024) {
+        scale = 0.82;
+    }
+
+    CGSize points = UIScreen.mainScreen.bounds.size;
+    CGFloat pixels = MAX(points.width, points.height) * UIScreen.mainScreen.scale;
+    // A small display needs less particle work; cap the adjustment so it never disappears.
+    if (pixels > 0 && pixels < 1600) scale *= 0.88;
+    return MIN(1.0, MAX(0.40, scale));
+}
+
 static CAEmitterCell *snowCell(UIImage *image, CGFloat scale, CGFloat speed,
-                              CGFloat birthRate, CGFloat lifetime, CGFloat wind) {
+                              CGFloat birthRate, CGFloat lifetime, CGFloat wind,
+                              CGFloat screenScale) {
+    if (!image.CGImage) return nil;
     CAEmitterCell *cell = [CAEmitterCell emitterCell];
     cell.contents = (__bridge id)image.CGImage;
     cell.birthRate = (float)birthRate;
@@ -92,10 +118,9 @@ static CAEmitterCell *snowCell(UIImage *image, CGFloat scale, CGFloat speed,
     cell.xAcceleration = (float)wind;
     cell.emissionLongitude = (CGFloat)M_PI_2;
     cell.emissionRange = 0.16;
-    CGFloat screenScale = MIN(1.12, MAX(0.9, UIScreen.mainScreen.scale / 3.0));
     cell.scale = (float)(scale * SGDeviceLayoutScale() * screenScale);
     cell.scaleRange = (float)(scale * 0.24);
-    cell.alpha = 0.82;
+    cell.color = [UIColor colorWithWhite:1.0 alpha:0.82].CGColor;
     cell.alphaRange = 0.18;
     cell.alphaSpeed = -0.012;
     cell.spin = 0.12;
@@ -117,16 +142,20 @@ void SGSnowUpdate(UIView *plane) {
         SGObservePrefs(^{ refreshSnow(); });
         NSNotificationCenter *center = NSNotificationCenter.defaultCenter;
         [center addObserverForName:UIAccessibilityReduceMotionStatusDidChangeNotification
-                            object:nil queue:NSOperationQueue.mainQueue
+                            object:nil queue:nil
                         usingBlock:^(__unused NSNotification *note) { refreshSnow(); }];
         [center addObserverForName:NSProcessInfoPowerStateDidChangeNotification
-                            object:nil queue:NSOperationQueue.mainQueue
+                            object:nil queue:nil
                         usingBlock:^(__unused NSNotification *note) { refreshSnow(); }];
         [center addObserverForName:UIApplicationDidBecomeActiveNotification
                             object:nil queue:NSOperationQueue.mainQueue
                         usingBlock:^(__unused NSNotification *note) { refreshSnow(); }];
         [center addObserverForName:UIApplicationDidEnterBackgroundNotification
                             object:nil queue:NSOperationQueue.mainQueue
+                        usingBlock:^(__unused NSNotification *note) { refreshSnow(); }];
+        // This notification may be posted off-main; refreshSnow marshals UI work to main.
+        [center addObserverForName:UIScreenModeDidChangeNotification
+                            object:nil queue:nil
                         usingBlock:^(__unused NSNotification *note) { refreshSnow(); }];
     });
 
@@ -135,9 +164,10 @@ void SGSnowUpdate(UIView *plane) {
     NSInteger intensity = SGInt(SGKeySnowIntensity, 1);
     intensity = MAX(0, MIN(2, intensity));
 
-    // Respect accessibility and power preferences. No emitter is left running in the background.
+    // Accessibility and power settings take priority over visual effects.
     if (!SGFlag(SGKeySnow, NO) || intensity == 0 || UIAccessibilityIsReduceMotionEnabled()
-        || NSProcessInfo.processInfo.isLowPowerModeEnabled) {
+        || NSProcessInfo.processInfo.isLowPowerModeEnabled
+        || UIApplication.sharedApplication.applicationState != UIApplicationStateActive) {
         removeSnow(plane, overlay);
         return;
     }
@@ -159,16 +189,23 @@ void SGSnowUpdate(UIView *plane) {
     }
 
     CAEmitterLayer *emitter = (CAEmitterLayer *)overlay.layer;
-    CGFloat multiplier = intensity == 2 ? 1.65 : 1.0;
     NSNumber *previousIntensity = objc_getAssociatedObject(plane, &kSnowIntensityKey);
     if (!previousIntensity || previousIntensity.integerValue != intensity) {
-        // Three depths: tiny soft flakes in the distance, then two crystal sizes. Gentle stays
-        // deliberately sparse; Rich increases count rather than making every flake huge.
-        emitter.emitterCells = @[
-            snowCell(softFlakeImage(), 0.24, 23, 1.10 * multiplier, 18, -0.8),
-            snowCell(crystalImage(),   0.19, 31, 0.72 * multiplier, 16,  1.0),
-            snowCell(crystalImage(),   0.29, 39, 0.34 * multiplier, 14, -0.4)
-        ];
+        CGFloat quality = snowPerformanceScale();
+        CGFloat screenScale = MIN(1.12, MAX(0.90, UIScreen.mainScreen.scale / 3.0));
+        CGFloat density = (intensity == 2 ? 1.65 : 1.0) * quality;
+        // Four restrained depth planes: distant glow, tiny flakes, mid-depth crystals,
+        // and a few larger foreground flakes. Rich changes density, not particle size.
+        NSMutableArray<CAEmitterCell *> *cells = [NSMutableArray arrayWithCapacity:4];
+        CAEmitterCell *farGlow = snowCell(softFlakeImage(), 0.24, 19, 0.78 * density, 19, -0.8, screenScale);
+        CAEmitterCell *distant = snowCell(crystalImage(), 0.15, 25, 0.56 * density, 17, 0.7, screenScale);
+        CAEmitterCell *middle = snowCell(crystalImage(), 0.21, 32, 0.34 * density, 15, -0.5, screenScale);
+        CAEmitterCell *foreground = snowCell(crystalImage(), 0.29, 39, 0.16 * density, 13, 0.9, screenScale);
+        if (farGlow) [cells addObject:farGlow];
+        if (distant) [cells addObject:distant];
+        if (middle) [cells addObject:middle];
+        if (foreground) [cells addObject:foreground];
+        emitter.emitterCells = cells;
         objc_setAssociatedObject(plane, &kSnowIntensityKey, @(intensity), OBJC_ASSOCIATION_RETAIN_NONATOMIC);
     }
 
@@ -176,7 +213,7 @@ void SGSnowUpdate(UIView *plane) {
     emitter.frame = overlay.bounds;
     emitter.emitterPosition = CGPointMake(CGRectGetMidX(overlay.bounds), -1);
     emitter.emitterSize = CGSizeMake(MAX(1, overlay.bounds.size.width), 1);
-    emitter.birthRate = UIApplication.sharedApplication.applicationState == UIApplicationStateActive ? 1.0 : 0.0;
+    emitter.birthRate = 1.0;
 
     if (overlay.superview != plane) [plane addSubview:overlay];
     else if (plane.subviews.lastObject != overlay) [plane bringSubviewToFront:overlay];

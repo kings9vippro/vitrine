@@ -2933,4 +2933,6 @@ const char *const SGLanguage_zh_Hant[] = {
     "Rich", "濃密",
     "Detected device", "偵測到的裝置",
     0,
+    "Fake Dynamic Island", "仿真動態島",
+    "Show a compact now-playing capsule on iPhones without native Dynamic Island", "在沒有原生動態島的 iPhone 上顯示精簡的播放膠囊",
 };

@@ -2933,4 +2933,6 @@ const char *const SGLanguage_ko[] = {
     "Rich", "풍성하게",
     "Detected device", "감지된 기기",
     0,
+    "Fake Dynamic Island", "가짜 다이내믹 아일랜드",
+    "Show a compact now-playing capsule on iPhones without native Dynamic Island", "기본 다이내믹 아일랜드가 없는 iPhone에 간결한 재생 캡슐 표시",
 };

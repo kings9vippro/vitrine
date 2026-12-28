@@ -2933,4 +2933,6 @@ const char *const SGLanguage_ja[] = {
     "Rich", "強",
     "Detected device", "検出されたデバイス",
     0,
+    "Fake Dynamic Island", "疑似Dynamic Island",
+    "Show a compact now-playing capsule on iPhones without native Dynamic Island", "Dynamic Islandを搭載していないiPhoneにコンパクトな再生カプセルを表示",
 };

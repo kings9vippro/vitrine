@@ -22,6 +22,7 @@
 #import "Redesigned/Theme/PlayerSkin.h"
 #import "Shared/AnimatedArtwork/AnimatedArtwork.h"
 #import "Shared/Snow/Snow.h"
+#import "Shared/DynamicIsland/DynamicIsland.h"
 
 // Past the plane's edges: above for the pull that dismisses the player, below for the bounce at the end
 // of the cards.
@@ -142,6 +143,7 @@ static SGRArtworkField *fieldIn(UIView *plane) {
     else if (plane.subviews.lastObject != field) [plane bringSubviewToFront:field];
     if (!CGRectEqualToRect(field.frame, plane.bounds)) field.frame = plane.bounds;
     SGSnowUpdate(plane);
+    SGDynamicIslandUpdate(plane);
     SGRPlayerMotionFieldLaidOut();
     SGRPlayerVisualiserUpdate();
 }
@@ -155,6 +157,11 @@ static SGRArtworkField *fieldIn(UIView *plane) {
     UIView *plane = ((UIViewController *)self).viewIfLoaded;
     SGRArtworkField *field = plane ? objc_getAssociatedObject(plane, &kFieldKey) : nil;
     [field setProvisionalColor:color];
+}
+- (void)viewDidDisappear:(BOOL)animated {
+    UIView *plane = ((UIViewController *)self).viewIfLoaded;
+    %orig;
+    SGDynamicIslandRemove(plane);
 }
 %end
 

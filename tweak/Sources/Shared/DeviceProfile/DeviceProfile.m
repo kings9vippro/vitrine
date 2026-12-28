@@ -39,7 +39,7 @@ NSString *SGDeviceModelName(void) {
             @"iPhone17,3": @"iPhone 16", @"iPhone17,4": @"iPhone 16 Plus", @"iPhone17,1": @"iPhone 16 Pro", @"iPhone17,2": @"iPhone 16 Pro Max",
             @"iPhone17,5": @"iPhone 16e",
             @"iPhone18,3": @"iPhone 17", @"iPhone18,1": @"iPhone 17 Pro",
-            @"iPhone18,2": @"iPhone 17 Pro Max", @"iPhone18,4": @"iPhone Air"
+            @"iPhone18,2": @"iPhone 17 Pro Max", @"iPhone18,4": @"iPhone Air", @"iPhone18,5": @"iPhone 17e"
         };
         name = known[machine] ?: [NSString stringWithFormat:@"%@ (%@)", UIDevice.currentDevice.model ?: @"iPhone", machine];
     });
@@ -65,18 +65,18 @@ BOOL SGDeviceHasNotch(void) {
     if ([machine hasPrefix:@"iPhone12,"] && ![machine isEqualToString:@"iPhone12,8"]) return YES;
     if ([machine hasPrefix:@"iPhone13,"]) return YES;
     if ([machine hasPrefix:@"iPhone14,"] && ![machine isEqualToString:@"iPhone14,6"]) return YES;
-    if ([machine hasPrefix:@"iPhone15,"] || [machine hasPrefix:@"iPhone16,"] ||
-        [machine hasPrefix:@"iPhone17,"] || [machine hasPrefix:@"iPhone18,"]) return YES;
+    // Later numbered models use Dynamic Island. The budget "e" models retain a notch.
+    if ([machine isEqualToString:@"iPhone17,5"] || [machine isEqualToString:@"iPhone18,5"]) return YES;
     return NO;
 }
 
 BOOL SGDeviceHasDynamicIsland(void) {
     NSString *machine = SGDeviceHardwareIdentifier();
-    // Dynamic Island first appeared on iPhone 14 Pro/Pro Max; all subsequent numbered iPhone
-    // families (including the 15/16/17 generations) use it. The 14 and 14 Plus do not.
-    if ([machine isEqualToString:@"iPhone15,2"] || [machine isEqualToString:@"iPhone15,3"]) return YES;
-    if ([machine hasPrefix:@"iPhone15,"] || [machine hasPrefix:@"iPhone16,"] ||
-        [machine hasPrefix:@"iPhone17,"] || [machine hasPrefix:@"iPhone18,"]) return YES;
+    // Dynamic Island is present on 14 Pro/Pro Max and later numbered families,
+    // except the budget 16e (iPhone17,5) and 17e (iPhone18,5), which retain a notch.
+    if ([machine hasPrefix:@"iPhone15,"] || [machine hasPrefix:@"iPhone16,"]) return YES;
+    if ([machine hasPrefix:@"iPhone17,"] && ![machine isEqualToString:@"iPhone17,5"]) return YES;
+    if ([machine hasPrefix:@"iPhone18,"] && ![machine isEqualToString:@"iPhone18,5"]) return YES;
     return NO;
 }
 

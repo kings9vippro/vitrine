@@ -25,6 +25,7 @@
 #import "NowPlaying.h"
 #import "Native/Appearance/Appearance.h"
 #import "Shared/Snow/Snow.h"
+#import "Shared/DynamicIsland/DynamicIsland.h"
 
 static const CGFloat kButtonMin = 36, kButtonMax = 48;
 static const CGFloat kArtRadius = 12;
@@ -126,6 +127,7 @@ static UIView *backdropIn(UIView *plane) {
     UIView *plane = ((UIViewController *)self).viewIfLoaded;
     if (!plane || plane.bounds.size.height < 200) return;
     SGSnowUpdate(plane);
+    SGDynamicIslandUpdate(plane);
     if (!backdropOn()) return;
     sg_npvBackdropRoot = plane;
     UIView *backdrop = backdropIn(plane);
@@ -134,6 +136,11 @@ static UIView *backdropIn(UIView *plane) {
     }
     plane.layer.backgroundColor = NULL;
     if (backdrop.superview != plane) [plane insertSubview:backdrop atIndex:0];
+}
+- (void)viewDidDisappear:(BOOL)animated {
+    UIView *plane = ((UIViewController *)self).viewIfLoaded;
+    %orig;
+    SGDynamicIslandRemove(plane);
 }
 %end
 

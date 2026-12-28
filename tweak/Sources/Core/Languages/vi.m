@@ -2933,4 +2933,6 @@ const char *const SGLanguage_vi[] = {
     "Rich", "Dày",
     "Detected device", "Thiết bị được nhận diện",
     0,
+    "Fake Dynamic Island", "Dynamic Island giả",
+    "Show a compact now-playing capsule on iPhones without native Dynamic Island", "Hiển thị viên nang phát nhạc gọn trên iPhone chưa có Dynamic Island chính thức",
 };
