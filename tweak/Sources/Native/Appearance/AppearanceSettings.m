@@ -13,6 +13,7 @@ NSArray<SGModRow *> *SGNativeAppearanceRows(void) {
         SGAccentRow(),
         SGSnowSettingsRows()[0],
         SGSnowSettingsRows()[1],
+        SGDynamicIslandSettingsRows()[0],
         SGWithSymbol(SGStatActionRow(SGL(@"Detected device"), nil, ^NSString *{ return SGDeviceSummary(); }, nil), @"iphone"),
     ];
 }
