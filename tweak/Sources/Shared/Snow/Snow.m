@@ -95,7 +95,7 @@ static CAEmitterCell *snowCell(UIImage *image, CGFloat scale, CGFloat speed,
     CGFloat screenScale = MIN(1.12, MAX(0.9, UIScreen.mainScreen.scale / 3.0));
     cell.scale = (float)(scale * SGDeviceLayoutScale() * screenScale);
     cell.scaleRange = (float)(scale * 0.24);
-    cell.alpha = 0.82;
+    cell.color = [UIColor colorWithWhite:1.0 alpha:0.82].CGColor;
     cell.alphaRange = 0.18;
     cell.alphaSpeed = -0.012;
     cell.spin = 0.12;
