@@ -77,7 +77,8 @@ BOOL SGDeviceHasDynamicIsland(void) {
     // families (including the 15/16/17 generations) use it. The 14 and 14 Plus do not.
     if ([machine isEqualToString:@"iPhone15,2"] || [machine isEqualToString:@"iPhone15,3"]) return YES;
     if ([machine hasPrefix:@"iPhone15,"] || [machine hasPrefix:@"iPhone16,"] ||
-        [machine hasPrefix:@"iPhone17,"] || [machine hasPrefix:@"iPhone18,"]) return YES;
+        ([machine hasPrefix:@"iPhone17,"] && ![machine isEqualToString:@"iPhone17,5"]) ||
+        [machine hasPrefix:@"iPhone18,"]) return YES;
     return NO;
 }
 
