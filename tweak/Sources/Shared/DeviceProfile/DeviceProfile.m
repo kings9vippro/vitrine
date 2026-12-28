@@ -68,7 +68,6 @@ BOOL SGDeviceHasNotch(void) {
     // Later numbered models use Dynamic Island. The budget "e" models retain a notch.
     if ([machine isEqualToString:@"iPhone17,5"] || [machine isEqualToString:@"iPhone18,5"]) return YES;
     return NO;
-    return NO;
 }
 
 BOOL SGDeviceHasDynamicIsland(void) {
