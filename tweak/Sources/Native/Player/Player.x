@@ -127,6 +127,7 @@ static UIView *backdropIn(UIView *plane) {
     UIView *plane = ((UIViewController *)self).viewIfLoaded;
     if (!plane || plane.bounds.size.height < 200) return;
     SGSnowUpdate(plane);
+    SGDynamicIslandUpdate(plane);
     if (!backdropOn()) return;
     sg_npvBackdropRoot = plane;
     UIView *backdrop = backdropIn(plane);
