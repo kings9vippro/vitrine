@@ -206,6 +206,11 @@ static UIFont *timeFont(void) {
         label.font = timeFont();
     });
 }
+- (void)viewDidDisappear:(BOOL)animated {
+    %orig;
+    SGDynamicIslandRemove(((UIViewController *)self).viewIfLoaded);
+}
+
 %end
 
 %ctor {
