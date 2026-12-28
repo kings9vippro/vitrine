@@ -82,6 +82,7 @@ NSArray<SGModRow *> *SGRAppearanceRows(void) {
         SGRLookRow(),
     ] mutableCopy];
     [rows addObjectsFromArray:SGSnowSettingsRows()];
+    [rows addObjectsFromArray:SGDynamicIslandSettingsRows()];
     [rows addObject:SGWithSymbol(SGStatActionRow(SGL(@"Detected device"), nil, ^NSString *{ return SGDeviceSummary(); }, nil), @"iphone")];
     // An iPad's Spotify turns by itself.
     if (UIDevice.currentDevice.userInterfaceIdiom == UIUserInterfaceIdiomPhone) {
