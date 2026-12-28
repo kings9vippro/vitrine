@@ -8,6 +8,7 @@
 
 static char kDynamicIslandViewKey;
 static __weak UIView *sg_dynamicIslandPlane;
+static __weak UIWindow *sg_dynamicIslandWindow;
 
 @interface SGDynamicIslandView : UIView
 @property(nonatomic, strong) UIImageView *artworkView;
@@ -17,6 +18,7 @@ static __weak UIView *sg_dynamicIslandPlane;
 @property(nonatomic, strong) NSArray<CALayer *> *waveBars;
 @property(nonatomic, copy) NSString *trackURI;
 - (void)applyState:(SPTPlayerState *)state;
+- (void)setWavePlaying:(BOOL)playing;
 @end
 
 @implementation SGDynamicIslandView
@@ -122,9 +124,11 @@ static __weak UIView *sg_dynamicIslandPlane;
     self.trackURI = uri;
     self.titleLabel.text = track.trackTitle.length ? track.trackTitle : SGL(@"Now Playing");
     self.artistLabel.text = track.artistName.length ? track.artistName : SGL(@"Spotify");
-    UIImage *art = SGRNowPlayingArtwork(NULL, NULL);
+    NSString *artTrack = nil;
+    UIImage *art = SGRNowPlayingArtwork(&artTrack, NULL);
+    if (![artTrack isEqualToString:uri]) art = nil;
     if (art && self.artworkView.image != art) self.artworkView.image = art;
-    if (!art && !self.artworkView.image) {
+    if (!art) {
         if (@available(iOS 13.0, *)) self.artworkView.image = [UIImage systemImageNamed:@"music.note"];
     }
     [self setWavePlaying:state.isPlaying && !state.isPaused];
@@ -155,11 +159,12 @@ void SGDynamicIslandRemove(UIView *playerPlane) {
         dispatch_async(dispatch_get_main_queue(), ^{ SGDynamicIslandRemove(playerPlane); });
         return;
     }
-    UIWindow *window = playerPlane.window;
+    UIWindow *window = playerPlane.window ?: sg_dynamicIslandWindow;
     SGDynamicIslandView *island = window ? islandInWindow(window) : nil;
     [island removeFromSuperview];
     if (window) objc_setAssociatedObject(window, &kDynamicIslandViewKey, nil, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
     if (sg_dynamicIslandPlane == playerPlane) sg_dynamicIslandPlane = nil;
+    if (sg_dynamicIslandWindow == window) sg_dynamicIslandWindow = nil;
 }
 
 void SGDynamicIslandUpdate(UIView *playerPlane) {
@@ -181,6 +186,8 @@ void SGDynamicIslandUpdate(UIView *playerPlane) {
 
     sg_dynamicIslandPlane = playerPlane;
     UIWindow *window = playerPlane.window;
+    if (sg_dynamicIslandWindow && sg_dynamicIslandWindow != window) SGDynamicIslandRemove(sg_dynamicIslandPlane);
+    sg_dynamicIslandWindow = window;
     SPTPlayerState *state = SGPlayerState();
 
     // Native Dynamic Island devices already have the real system feature. This app-only visual is
