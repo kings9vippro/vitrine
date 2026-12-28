@@ -154,17 +154,21 @@ static SGDynamicIslandView *islandInWindow(UIWindow *window) {
     return objc_getAssociatedObject(window, &kDynamicIslandViewKey);
 }
 
+static void hideIsland(UIView *playerPlane) {
+    UIWindow *window = playerPlane.window ?: sg_dynamicIslandWindow;
+    SGDynamicIslandView *island = window ? islandInWindow(window) : nil;
+    [island removeFromSuperview];
+    if (window) objc_setAssociatedObject(window, &kDynamicIslandViewKey, nil, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+    if (sg_dynamicIslandWindow == window) sg_dynamicIslandWindow = nil;
+}
+
 void SGDynamicIslandRemove(UIView *playerPlane) {
     if (!NSThread.isMainThread) {
         dispatch_async(dispatch_get_main_queue(), ^{ SGDynamicIslandRemove(playerPlane); });
         return;
     }
-    UIWindow *window = playerPlane.window ?: sg_dynamicIslandWindow;
-    SGDynamicIslandView *island = window ? islandInWindow(window) : nil;
-    [island removeFromSuperview];
-    if (window) objc_setAssociatedObject(window, &kDynamicIslandViewKey, nil, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+    hideIsland(playerPlane);
     if (sg_dynamicIslandPlane == playerPlane) sg_dynamicIslandPlane = nil;
-    if (sg_dynamicIslandWindow == window) sg_dynamicIslandWindow = nil;
 }
 
 void SGDynamicIslandUpdate(UIView *playerPlane) {
@@ -208,7 +212,7 @@ void SGDynamicIslandUpdate(UIView *playerPlane) {
         || !SGFlag(SGKeyDynamicIsland, NO) || SGDeviceHasDynamicIsland()
         || !state.track || !SGURIString(state.track.URI)
         || window.bounds.size.width > window.bounds.size.height) {
-        SGDynamicIslandRemove(playerPlane);
+        hideIsland(playerPlane);
         return;
     }
 
