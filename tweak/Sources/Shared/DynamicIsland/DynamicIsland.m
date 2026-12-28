@@ -20,6 +20,7 @@ static __weak UIWindow *sg_dynamicIslandWindow;
 @property(nonatomic, strong) NSURLSessionDataTask *artworkTask;
 - (void)applyState:(SPTPlayerState *)state;
 - (void)setWavePlaying:(BOOL)playing;
+- (void)prepareForRemoval;
 @end
 
 @implementation SGDynamicIslandView
@@ -123,6 +124,15 @@ static __weak UIWindow *sg_dynamicIslandWindow;
     }
 }
 
+- (void)prepareForRemoval {
+    [self.artworkTask cancel];
+    self.artworkTask = nil;
+    self.artworkURL = nil;
+    [self setWavePlaying:NO];
+    for (CALayer *bar in self.waveBars) [bar removeAllAnimations];
+    self.artworkView.image = nil;
+}
+
 - (void)applyState:(SPTPlayerState *)state {
     SPTPlayerTrack *track = state.track;
     NSString *uri = SGURIString(track.URI);
@@ -206,6 +216,7 @@ static SGDynamicIslandView *islandInWindow(UIWindow *window) {
 static void hideIsland(UIView *playerPlane) {
     UIWindow *window = playerPlane.window ?: sg_dynamicIslandWindow;
     SGDynamicIslandView *island = window ? islandInWindow(window) : nil;
+    [island prepareForRemoval];
     [island removeFromSuperview];
     if (window) objc_setAssociatedObject(window, &kDynamicIslandViewKey, nil, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
     if (sg_dynamicIslandWindow == window) sg_dynamicIslandWindow = nil;
@@ -241,7 +252,9 @@ void SGDynamicIslandUpdate(UIView *playerPlane) {
     UIWindow *window = playerPlane.window;
     if (sg_dynamicIslandWindow && sg_dynamicIslandWindow != window) {
         UIWindow *oldWindow = sg_dynamicIslandWindow;
-        [islandInWindow(oldWindow) removeFromSuperview];
+        SGDynamicIslandView *oldIsland = islandInWindow(oldWindow);
+        [oldIsland prepareForRemoval];
+        [oldIsland removeFromSuperview];
         objc_setAssociatedObject(oldWindow, &kDynamicIslandViewKey, nil, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
     }
     sg_dynamicIslandWindow = window;
