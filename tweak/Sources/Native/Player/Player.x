@@ -25,6 +25,7 @@
 #import "NowPlaying.h"
 #import "Native/Appearance/Appearance.h"
 #import "Shared/Snow/Snow.h"
+#import "Shared/DynamicIsland/DynamicIsland.h"
 
 static const CGFloat kButtonMin = 36, kButtonMax = 48;
 static const CGFloat kArtRadius = 12;
