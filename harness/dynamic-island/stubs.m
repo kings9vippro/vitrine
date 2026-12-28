@@ -8,8 +8,8 @@ BOOL SGFlag(NSString *key, BOOL fallback) {
     id value = [NSUserDefaults.standardUserDefaults objectForKey:key];
     return value ? [value boolValue] : fallback;
 }
-void SGObservePrefs(void (^changed)(void)) {}
-void SGAddPlayerStateObserver(id<SGPlayerStateObserver> observer) {}
+void SGObservePrefs(void (^changed)(void)) { (void)changed; }
+void SGAddPlayerStateObserver(id<SGPlayerStateObserver> observer) { (void)observer; }
 SPTPlayerState *SGPlayerState(void) { return nil; }
 
 NSString *SGURIString(id uri) {
@@ -19,5 +19,5 @@ NSString *SGURIString(id uri) {
 }
 NSString *SGL(NSString *english) { return english; }
 
-SGModRow *SGOptionRow(NSString *title, NSString *subtitle, NSString *key) { return nil; }
-SGModRow *SGWithSymbol(SGModRow *row, NSString *symbol) { return row; }
+SGModRow *SGOptionRow(NSString *title, NSString *subtitle, NSString *key) { (void)title; (void)subtitle; (void)key; return nil; }
+SGModRow *SGWithSymbol(SGModRow *row, NSString *symbol) { (void)symbol; return row; }
