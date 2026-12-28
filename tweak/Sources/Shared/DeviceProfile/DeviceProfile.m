@@ -66,7 +66,8 @@ BOOL SGDeviceHasNotch(void) {
     if ([machine hasPrefix:@"iPhone13,"]) return YES;
     if ([machine hasPrefix:@"iPhone14,"] && ![machine isEqualToString:@"iPhone14,6"]) return YES;
     if ([machine hasPrefix:@"iPhone15,"] || [machine hasPrefix:@"iPhone16,"] ||
-        [machine hasPrefix:@"iPhone17,"] || [machine hasPrefix:@"iPhone18,"]) return YES;
+        ([machine hasPrefix:@"iPhone17,"] && ![machine isEqualToString:@"iPhone17,5"]) ||
+        [machine hasPrefix:@"iPhone18,"]) return YES;
     return NO;
 }
 
