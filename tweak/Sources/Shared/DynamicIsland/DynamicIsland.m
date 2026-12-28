@@ -207,7 +207,7 @@ void SGDynamicIslandUpdate(UIView *playerPlane) {
     SPTPlayerState *state = SGPlayerState();
 
     // Native Dynamic Island devices already have the real system feature. This app-only visual is
-    // for older notched iPhones; never spoof SpringBoard or replace system aperture components.
+    // for iPhones without the native feature; never spoof SpringBoard or replace system aperture components.
     if (!window || UIDevice.currentDevice.userInterfaceIdiom != UIUserInterfaceIdiomPhone
         || !SGFlag(SGKeyDynamicIsland, NO) || SGDeviceHasDynamicIsland()
         || !state.track || !SGURIString(state.track.URI)
