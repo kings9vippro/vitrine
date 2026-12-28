@@ -22,6 +22,7 @@
 #import "Redesigned/Theme/PlayerSkin.h"
 #import "Shared/AnimatedArtwork/AnimatedArtwork.h"
 #import "Shared/Snow/Snow.h"
+#import "Shared/DynamicIsland/DynamicIsland.h"
 
 // Past the plane's edges: above for the pull that dismisses the player, below for the bounce at the end
 // of the cards.
