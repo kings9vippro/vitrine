@@ -227,6 +227,11 @@ static char kTrackMetadataKey;
     objc_setAssociatedObject(self, &kTrackMetadataKey, @[metadata, result], OBJC_ASSOCIATION_RETAIN);
     return result;
 }
+- (void)viewDidDisappear:(BOOL)animated {
+    %orig;
+    SGDynamicIslandRemove(((UIViewController *)self).viewIfLoaded);
+}
+
 %end
 
 // A cover that loads after the track changed sets an image and lays nothing out, so the list is looked
