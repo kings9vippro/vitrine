@@ -161,7 +161,7 @@ static __weak UIWindow *sg_dynamicIslandWindow;
                     const NSUInteger maximumArtworkBytes = 12 * 1024 * 1024;
                     if (error || http.statusCode < 200 || http.statusCode >= 300
                         || ![mime hasPrefix:@"image/"] || !data.length || data.length > maximumArtworkBytes
-                        || (response.expectedContentLength > 0 && response.expectedContentLength > maximumArtworkBytes)) return;
+                        || (response.expectedContentLength > 0 && (NSUInteger)response.expectedContentLength > maximumArtworkBytes)) return;
                     UIImage *image = [UIImage imageWithData:data];
                     image = image.imageByPreparingForDisplay ?: image;
                     if (!image) return;
