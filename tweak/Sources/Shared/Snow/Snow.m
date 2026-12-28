@@ -153,8 +153,9 @@ void SGSnowUpdate(UIView *plane) {
         [center addObserverForName:UIApplicationDidEnterBackgroundNotification
                             object:nil queue:NSOperationQueue.mainQueue
                         usingBlock:^(__unused NSNotification *note) { refreshSnow(); }];
+        // This notification may be posted off-main; refreshSnow marshals UI work to main.
         [center addObserverForName:UIScreenModeDidChangeNotification
-                            object:nil queue:NSOperationQueue.mainQueue
+                            object:nil queue:nil
                         usingBlock:^(__unused NSNotification *note) { refreshSnow(); }];
     });
 
