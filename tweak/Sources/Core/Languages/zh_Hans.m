@@ -2933,4 +2933,6 @@ const char *const SGLanguage_zh_Hans[] = {
     "Rich", "浓密",
     "Detected device", "检测到的设备",
     0,
+    "Fake Dynamic Island", "仿真灵动岛",
+    "Show a compact now-playing capsule on iPhones without native Dynamic Island", "在没有原生灵动岛的 iPhone 上显示紧凑的播放胶囊",
 };
