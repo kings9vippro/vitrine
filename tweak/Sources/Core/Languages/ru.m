@@ -2934,4 +2934,6 @@ const char *const SGLanguage_ru[] = {
     "Rich", "Сильный",
     "Detected device", "Обнаруженное устройство",
     0,
+    "Fake Dynamic Island", "Имитация Dynamic Island",
+    "Show a compact now-playing capsule on iPhones without native Dynamic Island", "Показывать компактную капсулу воспроизведения на iPhone без встроенной Dynamic Island",
 };
