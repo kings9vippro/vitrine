@@ -10,6 +10,7 @@
 #import "Redesigned/Theme/AppLook.h"
 #import "Shared/Snow/Snow.h"
 #import "Shared/DeviceProfile/DeviceProfile.h"
+#import "Shared/DynamicIsland/DynamicIsland.h"
 
 // A switch where the device has the private APIs legacy glass leans on (SGLegacyGlassAvailable()); where
 // it has not, a row that says so, and panes stay a plain blur.
