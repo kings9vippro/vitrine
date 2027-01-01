@@ -2934,5 +2934,6 @@ const char *const SGLanguage_zh_Hans[] = {
     "Gentle", "轻柔",
     "Rich", "浓密",
     "Detected device", "检测到的设备",
+    "Developer", "开发者",
     0,
 };
