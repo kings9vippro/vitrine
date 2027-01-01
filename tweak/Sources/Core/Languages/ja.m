@@ -2934,5 +2934,6 @@ const char *const SGLanguage_ja[] = {
     "Gentle", "弱",
     "Rich", "強",
     "Detected device", "検出されたデバイス",
+    "Developer", "開発者",
     0,
 };
