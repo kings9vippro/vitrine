@@ -2934,5 +2934,6 @@ const char *const SGLanguage_vi[] = {
     "Gentle", "Nhẹ",
     "Rich", "Dày",
     "Detected device", "Thiết bị được nhận diện",
+    "Developer", "Nhà phát triển",
     0,
 };
