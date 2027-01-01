@@ -2935,5 +2935,6 @@ const char *const SGLanguage_ru[] = {
     "Gentle", "Лёгкий",
     "Rich", "Сильный",
     "Detected device", "Обнаруженное устройство",
+    "Developer", "Разработчик",
     0,
 };
