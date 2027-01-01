@@ -2934,5 +2934,6 @@ const char *const SGLanguage_pt_BR[] = {
     "Gentle", "Suave",
     "Rich", "Forte",
     "Detected device", "Dispositivo detectado",
+    "Developer", "Desenvolvedor",
     0,
 };
