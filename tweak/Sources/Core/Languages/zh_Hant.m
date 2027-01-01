@@ -2934,5 +2934,6 @@ const char *const SGLanguage_zh_Hant[] = {
     "Gentle", "輕柔",
     "Rich", "濃密",
     "Detected device", "偵測到的裝置",
+    "Developer", "開發者",
     0,
 };
