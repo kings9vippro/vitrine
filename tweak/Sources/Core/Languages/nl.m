@@ -2934,5 +2934,6 @@ const char *const SGLanguage_nl[] = {
     "Gentle", "Licht",
     "Rich", "Veel",
     "Detected device", "Gedetecteerd apparaat",
+    "Developer", "Ontwikkelaar",
     0,
 };
